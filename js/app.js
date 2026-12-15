@@ -15,6 +15,9 @@ const state = {
   natureFilter: 'all',
   partFilter: 'all',
   originTableFilter: 'all',
+  compareA: 'ginseng',
+  compareB: 'astragalus',
+  compareNextSlot: 'B',
   savedMap: loadSavedFromStorage(),
   confirmClearDrawer: false
 };
@@ -97,6 +100,77 @@ function toggleSavePlant(plantId) {
 
 function findPlant(id) {
   return PLANTS.find((item) => item.id === id) || null;
+}
+
+function parseMeridiansList(meridiansText) {
+  return String(meridiansText || '')
+    .replace(/經/g, '')
+    .split('、')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function buildComparisonSynthesis(plantA, plantB) {
+  if (!plantA || !plantB) return { natureRelation: '', sharedMeridians: '', decoctionAdvice: '' };
+
+  if (plantA.id === plantB.id) {
+    return {
+      natureRelation: '目前甲、乙兩欄選定同一味藥材，請選擇另一味藥材進行差異對照。',
+      sharedMeridians: `歸經：${plantA.meridians}`,
+      decoctionAdvice: `煎法：${plantA.decoctionType}`
+    };
+  }
+
+  let natureRelation = '';
+  if (plantA.natureGroup === plantB.natureGroup) {
+    natureRelation = `兩者同屬「${plantA.natureGroup}」類群，性味傾向相近，傳統配伍多見協同增效。`;
+  } else if (
+    (plantA.natureGroup === '溫熱補益' && plantB.natureGroup === '寒涼清熱') ||
+    (plantA.natureGroup === '寒涼清熱' && plantB.natureGroup === '溫熱補益')
+  ) {
+    natureRelation = `一溫一寒（「${plantA.natureGroup}」對「${plantB.natureGroup}」），呈現寒熱互制、清溫並用之差異。`;
+  } else {
+    natureRelation = `「${plantA.natureGroup}」與「${plantB.natureGroup}」相互配對，屬於平性調和與偏性藥材之互補。`;
+  }
+
+  const merA = parseMeridiansList(plantA.meridians);
+  const merB = parseMeridiansList(plantB.meridians);
+  const shared = merA.filter((m) => merB.includes(m));
+  const sharedMeridians =
+    shared.length > 0
+      ? `共同歸經：${shared.map((m) => `${m}經`).join('、')}`
+      : '兩味藥材歸經各有側重，無重疊經絡。';
+
+  const decoctionAdvice =
+    plantA.decoctionType === plantB.decoctionType
+      ? `兩者煎煮原則一致，均採「${plantA.decoctionType}」。`
+      : `煎煮火候有別：${plantA.name}採「${plantA.decoctionType}」，${plantB.name}採「${plantB.decoctionType}」。`;
+
+  return { natureRelation, sharedMeridians, decoctionAdvice };
+}
+
+function getCompareLabel(plantId) {
+  if (state.compareA === plantId) return '對比中 · 甲';
+  if (state.compareB === plantId) return '對比中 · 乙';
+  return '加入對比';
+}
+
+function assignToCompare(plantId) {
+  if (state.compareA === plantId || state.compareB === plantId) {
+    const workbench = document.getElementById('compare-workbench');
+    if (workbench) workbench.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  if (state.compareNextSlot === 'A') {
+    state.compareA = plantId;
+    state.compareNextSlot = 'B';
+  } else {
+    state.compareB = plantId;
+    state.compareNextSlot = 'A';
+  }
+  renderCatalogView();
+  const workbench = document.getElementById('compare-workbench');
+  if (workbench) workbench.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function renderResilientImage(src, alt, titleText, latinText, extraClass = '') {
@@ -356,6 +430,13 @@ function renderCatalogView() {
               </button>
               <button
                 type="button"
+                class="compare-toggle ${state.compareA === leadPlant.id || state.compareB === leadPlant.id ? 'is-selected' : ''}"
+                data-compare-plant="${escapeHtml(leadPlant.id)}"
+              >
+                ${escapeHtml(getCompareLabel(leadPlant.id))}
+              </button>
+              <button
+                type="button"
                 class="save-toggle ${state.savedMap[leadPlant.id] ? 'is-saved' : ''}"
                 data-save-plant="${escapeHtml(leadPlant.id)}"
               >
@@ -375,6 +456,7 @@ function renderCatalogView() {
           ${gridPlants
             .map((plant) => {
               const isSaved = Boolean(state.savedMap[plant.id]);
+              const isCompared = state.compareA === plant.id || state.compareB === plant.id;
               return `
                 <article class="specimen-card">
                   <div class="card-thumb" data-open-plant="${escapeHtml(plant.id)}">
@@ -400,15 +482,24 @@ function renderCatalogView() {
                     <p class="card-excerpt">${escapeHtml(plant.summary)}</p>
                     <div class="card-footer">
                       <button type="button" class="card-link" data-open-plant="${escapeHtml(plant.id)}">
-                        檢視標本詳情
+                        檢視詳情
                       </button>
-                      <button
-                        type="button"
-                        class="save-toggle ${isSaved ? 'is-saved' : ''}"
-                        data-save-plant="${escapeHtml(plant.id)}"
-                      >
-                        ${isSaved ? '已收錄' : '收藏'}
-                      </button>
+                      <div class="card-footer-actions">
+                        <button
+                          type="button"
+                          class="compare-toggle ${isCompared ? 'is-selected' : ''}"
+                          data-compare-plant="${escapeHtml(plant.id)}"
+                        >
+                          ${escapeHtml(getCompareLabel(plant.id))}
+                        </button>
+                        <button
+                          type="button"
+                          class="save-toggle ${isSaved ? 'is-saved' : ''}"
+                          data-save-plant="${escapeHtml(plant.id)}"
+                        >
+                          ${isSaved ? '已收錄' : '收藏'}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </article>
@@ -428,10 +519,213 @@ function renderCatalogView() {
             : ''
       }
     </section>
+
+    ${renderComparisonWorkbench()}
   `;
 
   bindImageFallbacks(appView);
   bindCatalogEvents();
+}
+
+function renderComparisonWorkbench() {
+  const plantA = findPlant(state.compareA) || PLANTS[0];
+  const plantB = findPlant(state.compareB) || PLANTS[4];
+  const synthesis = buildComparisonSynthesis(plantA, plantB);
+
+  const presets = [
+    { label: '人參 × 黃耆（補氣雙璧）', a: 'ginseng', b: 'astragalus' },
+    { label: '薑黃 × 生薑（同科辛溫）', a: 'turmeric', b: 'ginger' },
+    { label: '積雪草 × 金銀花（清熱解毒）', a: 'centella', b: 'honeysuckle' },
+    { label: '人參 × 積雪草（溫補對寒涼）', a: 'ginseng', b: 'centella' }
+  ];
+
+  const renderOptions = (selectedId) =>
+    PLANTS.map(
+      (p) => `
+      <option value="${escapeHtml(p.id)}" ${p.id === selectedId ? 'selected' : ''}>
+        ${escapeHtml(p.accession)} · ${escapeHtml(p.name)}（${escapeHtml(p.vietnameseName)}）— ${escapeHtml(p.natureGroup)}
+      </option>
+    `
+    ).join('');
+
+  return `
+    <section id="compare-workbench" class="compare-workbench" aria-labelledby="compare-heading">
+      <div class="compare-header">
+        <div>
+          <p class="editorial-kicker" style="margin-bottom: 0.4rem;">研究對照工作臺</p>
+          <h2 id="compare-heading" class="section-title">雙藥材性味功效並排對比</h2>
+          <p class="section-subtitle">
+            選定或於上方圖譜點選「加入對比」，即可並排檢視兩味藥材之四氣五味、歸經、傳統主治與現代藥理機制差異。
+          </p>
+        </div>
+        <button type="button" class="btn-secondary" id="swap-compare-btn">交換甲乙位置</button>
+      </div>
+
+      <div class="compare-presets" role="group" aria-label="經典雙藥材對照組合">
+        <span class="filter-label">經典對照：</span>
+        ${presets
+          .map((preset) => {
+            const isActive = plantA.id === preset.a && plantB.id === preset.b;
+            return `
+              <button
+                type="button"
+                class="seg-btn ${isActive ? 'is-active' : ''}"
+                data-compare-preset-a="${escapeHtml(preset.a)}"
+                data-compare-preset-b="${escapeHtml(preset.b)}"
+              >
+                ${escapeHtml(preset.label)}
+              </button>
+            `;
+          })
+          .join('')}
+      </div>
+
+      <div class="compare-selectors">
+        <div class="compare-select-box">
+          <label for="compare-select-a" class="filter-label">藥材甲（對照基準）</label>
+          <select id="compare-select-a" class="select-control" style="width: 100%;">
+            ${renderOptions(plantA.id)}
+          </select>
+        </div>
+        <div class="compare-select-box">
+          <label for="compare-select-b" class="filter-label">藥材乙（比較對象）</label>
+          <select id="compare-select-b" class="select-control" style="width: 100%;">
+            ${renderOptions(plantB.id)}
+          </select>
+        </div>
+      </div>
+
+      <div class="compare-synthesis">
+        <div class="synthesis-item">
+          <span class="synthesis-label">性味關係</span>
+          <p>${escapeHtml(synthesis.natureRelation)}</p>
+        </div>
+        <div class="synthesis-item">
+          <span class="synthesis-label">歸經交集</span>
+          <p>${escapeHtml(synthesis.sharedMeridians)}</p>
+        </div>
+        <div class="synthesis-item">
+          <span class="synthesis-label">煎煮協調</span>
+          <p>${escapeHtml(synthesis.decoctionAdvice)}</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width: 160px;">對比維度</th>
+              <th>
+                <div class="compare-col-head">
+                  <div class="compare-thumb" data-open-plant="${escapeHtml(plantA.id)}">
+                    ${renderResilientImage(
+                      plantA.image,
+                      `${plantA.name} 標本圖`,
+                      plantA.name,
+                      plantA.latin
+                    )}
+                  </div>
+                  <div>
+                    <div class="specimen-meta-line" style="margin-bottom: 0.2rem;">
+                      <span>藥材甲</span>
+                      <span aria-hidden="true">·</span>
+                      <span class="tabular-nums">${escapeHtml(plantA.accession)}</span>
+                    </div>
+                    <button type="button" class="card-title-btn" data-open-plant="${escapeHtml(plantA.id)}" style="font-size: 1.15rem;">
+                      ${escapeHtml(plantA.name)}（${escapeHtml(plantA.vietnameseName)}）
+                    </button>
+                    <div class="card-latin" style="margin: 0.1rem 0 0;">${escapeHtml(plantA.latin)}</div>
+                  </div>
+                </div>
+              </th>
+              <th>
+                <div class="compare-col-head">
+                  <div class="compare-thumb" data-open-plant="${escapeHtml(plantB.id)}">
+                    ${renderResilientImage(
+                      plantB.image,
+                      `${plantB.name} 標本圖`,
+                      plantB.name,
+                      plantB.latin
+                    )}
+                  </div>
+                  <div>
+                    <div class="specimen-meta-line" style="margin-bottom: 0.2rem;">
+                      <span>藥材乙</span>
+                      <span aria-hidden="true">·</span>
+                      <span class="tabular-nums">${escapeHtml(plantB.accession)}</span>
+                    </div>
+                    <button type="button" class="card-title-btn" data-open-plant="${escapeHtml(plantB.id)}" style="font-size: 1.15rem;">
+                      ${escapeHtml(plantB.name)}（${escapeHtml(plantB.vietnameseName)}）
+                    </button>
+                    <div class="card-latin" style="margin: 0.1rem 0 0;">${escapeHtml(plantB.latin)}</div>
+                  </div>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>科屬與入藥部位</th>
+              <td>${escapeHtml(plantA.family)} · ${escapeHtml(plantA.partDetail)}</td>
+              <td>${escapeHtml(plantB.family)} · ${escapeHtml(plantB.partDetail)}</td>
+            </tr>
+            <tr>
+              <th>四氣五味與歸類</th>
+              <td>
+                <strong>${escapeHtml(plantA.nature)}</strong>
+                <div class="compare-subnote">${escapeHtml(plantA.natureGroup)} · ${escapeHtml(plantA.classicSource)}</div>
+              </td>
+              <td>
+                <strong>${escapeHtml(plantB.nature)}</strong>
+                <div class="compare-subnote">${escapeHtml(plantB.natureGroup)} · ${escapeHtml(plantB.classicSource)}</div>
+              </td>
+            </tr>
+            <tr>
+              <th>傳統歸經</th>
+              <td>${escapeHtml(plantA.meridians)}</td>
+              <td>${escapeHtml(plantB.meridians)}</td>
+            </tr>
+            <tr>
+              <th>核心傳統功效</th>
+              <td>
+                <strong>${escapeHtml(plantA.coreEfficacy)}</strong>
+                <p class="compare-prose">${escapeHtml(plantA.traditionalUses)}</p>
+              </td>
+              <td>
+                <strong>${escapeHtml(plantB.coreEfficacy)}</strong>
+                <p class="compare-prose">${escapeHtml(plantB.traditionalUses)}</p>
+              </td>
+            </tr>
+            <tr>
+              <th>現代藥理與關鍵成分</th>
+              <td>
+                <p class="compare-prose" style="margin-top: 0;">${escapeHtml(plantA.pharmacology)}</p>
+                <div class="compare-subnote">主要成分：${escapeHtml(plantA.compounds.join('、'))}</div>
+              </td>
+              <td>
+                <p class="compare-prose" style="margin-top: 0;">${escapeHtml(plantB.pharmacology)}</p>
+                <div class="compare-subnote">主要成分：${escapeHtml(plantB.compounds.join('、'))}</div>
+              </td>
+            </tr>
+            <tr>
+              <th>煎煮方式與參考量</th>
+              <td class="tabular-nums">
+                ${escapeHtml(plantA.decoctionType)} · 單人 ${plantA.baseDosageGrams} 公克 ／ 水 ${plantA.waterRatioMl} 毫升
+              </td>
+              <td class="tabular-nums">
+                ${escapeHtml(plantB.decoctionType)} · 單人 ${plantB.baseDosageGrams} 公克 ／ 水 ${plantB.waterRatioMl} 毫升
+              </td>
+            </tr>
+            <tr>
+              <th>用藥宜忌與辨偽</th>
+              <td>${escapeHtml(plantA.safety)}</td>
+              <td>${escapeHtml(plantB.safety)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
 }
 
 function bindCatalogEvents() {
@@ -492,6 +786,40 @@ function bindCatalogEvents() {
     });
   }
 
+  const selectA = document.getElementById('compare-select-a');
+  if (selectA) {
+    selectA.addEventListener('change', (event) => {
+      state.compareA = event.target.value;
+      renderCatalogView();
+    });
+  }
+
+  const selectB = document.getElementById('compare-select-b');
+  if (selectB) {
+    selectB.addEventListener('change', (event) => {
+      state.compareB = event.target.value;
+      renderCatalogView();
+    });
+  }
+
+  const swapBtn = document.getElementById('swap-compare-btn');
+  if (swapBtn) {
+    swapBtn.addEventListener('click', () => {
+      const prevA = state.compareA;
+      state.compareA = state.compareB;
+      state.compareB = prevA;
+      renderCatalogView();
+    });
+  }
+
+  document.querySelectorAll('[data-compare-preset-a]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.compareA = btn.getAttribute('data-compare-preset-a') || 'ginseng';
+      state.compareB = btn.getAttribute('data-compare-preset-b') || 'astragalus';
+      renderCatalogView();
+    });
+  });
+
   bindSpecimenCardClicks(appView);
 }
 
@@ -508,6 +836,14 @@ function bindSpecimenCardClicks(container) {
       event.stopPropagation();
       const id = btn.getAttribute('data-save-plant');
       if (id) toggleSavePlant(id);
+    });
+  });
+
+  container.querySelectorAll('[data-compare-plant]').forEach((btn) => {
+    btn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const id = btn.getAttribute('data-compare-plant');
+      if (id) assignToCompare(id);
     });
   });
 }
@@ -621,6 +957,10 @@ function renderDetailView(plantId) {
         <div class="prose-section">
           <h2>三、採製炮製與煎煮方法</h2>
           <p>${escapeHtml(plant.preparation)}</p>
+        </div>
+        <div class="prose-section">
+          <h2>四、現代藥理研究與主要成分</h2>
+          <p>${escapeHtml(plant.pharmacology)}</p>
         </div>
       </div>
 

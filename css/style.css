@@ -716,22 +716,193 @@ a {
   text-decoration: underline;
 }
 
+.card-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.compare-toggle,
 .save-toggle {
   font-size: 0.8125rem;
   font-weight: 500;
-  padding: 0.35rem 0.7rem;
+  padding: 0.35rem 0.65rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-hairline);
   background: var(--bg-canvas);
   color: var(--text-secondary);
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.compare-toggle:hover,
+.save-toggle:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.compare-toggle.is-selected {
+  background-color: var(--accent-gold-tint);
+  border-color: var(--accent-bronze);
+  color: var(--accent-bronze);
 }
 
 .save-toggle.is-saved {
   background-color: var(--accent-forest);
   border-color: var(--accent-forest);
   color: #ffffff;
+}
+
+/* ---------- Dual-Herb Comparison Workbench ---------- */
+
+.compare-workbench {
+  margin-top: 3.5rem;
+  padding-top: 2.75rem;
+  border-top: 1px solid var(--border-strong);
+}
+
+.compare-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.compare-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  margin-bottom: 1.25rem;
+}
+
+.compare-selectors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.compare-select-box {
+  padding: 1rem 1.15rem;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.compare-synthesis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.synthesis-item {
+  padding: 1rem 1.15rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.synthesis-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--accent-bronze);
+  margin-bottom: 0.35rem;
+}
+
+.synthesis-item p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--border-hairline);
+  border-right: 1px solid var(--border-hairline);
+  vertical-align: top;
+}
+
+.compare-table th:last-child,
+.compare-table td:last-child {
+  border-right: none;
+}
+
+.compare-table tr:last-child th,
+.compare-table tr:last-child td {
+  border-bottom: none;
+}
+
+.compare-table thead th {
+  background-color: var(--bg-surface);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.compare-table tbody th {
+  background-color: #faf7f0;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.compare-col-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.compare-thumb {
+  width: 76px;
+  height: 57px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+  cursor: pointer;
+}
+
+.compare-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.compare-prose {
+  margin: 0.45rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.compare-subnote {
+  margin-top: 0.45rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
 }
 
 /* ---------- Specimen Monograph Detail View (Accession Layout) ---------- */
@@ -1430,8 +1601,15 @@ a {
   .specimen-grid,
   .origin-grid,
   .method-cards,
-  .timeline-item {
+  .timeline-item,
+  .compare-selectors,
+  .compare-synthesis {
     grid-template-columns: 1fr;
+  }
+
+  .compare-table {
+    table-layout: auto;
+    min-width: 680px;
   }
 
   .header-inner {
