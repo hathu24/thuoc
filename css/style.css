@@ -1109,6 +1109,123 @@ a {
   margin-bottom: 2.25rem;
 }
 
+.ecology-exhibit {
+  margin-bottom: 2.75rem;
+}
+
+.ecology-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.map-frame {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.origin-map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  flex: 1;
+}
+
+.map-zone-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.map-zone-node:focus-visible rect {
+  stroke: var(--accent-forest);
+  stroke-width: 2;
+}
+
+.map-zone-node:hover circle:nth-of-type(1) {
+  opacity: 0.9;
+}
+
+.map-footnote {
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.ecology-panel {
+  padding: 1.35rem;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+}
+
+.ecology-title {
+  font-family: var(--font-serif-zh);
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 0 0 0.45rem;
+  color: var(--text-primary);
+}
+
+.ecology-desc {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.ecology-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  margin-bottom: 1rem;
+}
+
+.ecology-metric-cell {
+  padding: 0.65rem 0.75rem;
+  border-right: 1px solid var(--border-hairline);
+}
+
+.ecology-metric-cell:last-child {
+  border-right: none;
+}
+
+.metric-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 0.15rem;
+}
+
+.ecology-metric-cell strong {
+  font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.climate-chart-wrap {
+  padding: 0.65rem 0.5rem 0.35rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-canvas);
+  margin-bottom: 0.85rem;
+}
+
+.climate-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 .origin-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1747,7 +1864,8 @@ mark.text-highlight {
   .lead-specimen,
   .accession-grid,
   .monograph-body,
-  .guide-grid {
+  .guide-grid,
+  .ecology-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1784,8 +1902,18 @@ mark.text-highlight {
   .method-cards,
   .timeline-item,
   .compare-selectors,
-  .compare-synthesis {
+  .compare-synthesis,
+  .ecology-metrics {
     grid-template-columns: 1fr;
+  }
+
+  .ecology-metric-cell {
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .ecology-metric-cell:last-child {
+    border-bottom: none;
   }
 
   .compare-table {

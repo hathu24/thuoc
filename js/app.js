@@ -2,6 +2,7 @@ import {
   HERO_MEDIA,
   PLANTS,
   ORIGINS,
+  ORIGIN_ECOLOGY_ZONES,
   CLASSICS,
   PREPARATION_METHODS,
   CLASSICAL_PASSAGES
@@ -17,6 +18,7 @@ const state = {
   natureFilter: 'all',
   partFilter: 'all',
   originTableFilter: 'all',
+  selectedOriginZoneId: 'changbai',
   compareA: 'ginseng',
   compareB: 'astragalus',
   compareNextSlot: 'B',
@@ -1076,10 +1078,278 @@ function renderDetailView(plantId) {
 }
 
 /* ==========================================================================
-   View 3: Origins & Properties Matrix
+   View 3: Origins & Properties Matrix + Interactive SVG Map & Climate Chart
    ========================================================================== */
 
+function renderOriginsMapSvg(selectedZone) {
+  const zoneNodes = ORIGIN_ECOLOGY_ZONES.map((zone) => {
+    const isActive = zone.id === selectedZone.id;
+    const isLeftLabel = zone.labelX < zone.mapX;
+    const textAnchor = isLeftLabel ? 'end' : zone.labelX > zone.mapX ? 'start' : 'middle';
+    const boxWidth = 132;
+    const boxX =
+      textAnchor === 'end'
+        ? zone.labelX - boxWidth
+        : textAnchor === 'start'
+          ? zone.labelX
+          : zone.labelX - boxWidth / 2;
+    const boxY = zone.labelY - 14;
+
+    return `
+      <g
+        class="map-zone-node ${isActive ? 'is-active' : ''}"
+        role="button"
+        tabindex="0"
+        aria-pressed="${isActive ? 'true' : 'false'}"
+        aria-label="${escapeHtml(zone.code)} ${escapeHtml(zone.name)}"
+        data-select-zone="${escapeHtml(zone.id)}"
+      >
+        <line
+          x1="${zone.mapX}"
+          y1="${zone.mapY}"
+          x2="${zone.labelX}"
+          y2="${zone.labelY}"
+          stroke="${isActive ? '#1b4332' : '#78716c'}"
+          stroke-width="${isActive ? '1.6' : '1'}"
+          stroke-dasharray="${isActive ? 'none' : '3 2'}"
+        />
+        ${
+          isActive
+            ? `<circle cx="${zone.mapX}" cy="${zone.mapY}" r="22" fill="#1b4332" fill-opacity="0.12" stroke="#1b4332" stroke-width="1"/>`
+            : ''
+        }
+        <circle
+          cx="${zone.mapX}"
+          cy="${zone.mapY}"
+          r="${isActive ? '12' : '9.5'}"
+          fill="${isActive ? '#1b4332' : '#9a3412'}"
+          stroke="#fbf9f5"
+          stroke-width="2"
+        />
+        <text
+          x="${zone.mapX}"
+          y="${zone.mapY + 3.5}"
+          text-anchor="middle"
+          font-size="9.5"
+          font-weight="700"
+          fill="#ffffff"
+          class="tabular-nums"
+        >${escapeHtml(zone.code)}</text>
+
+        <rect
+          x="${boxX}"
+          y="${boxY}"
+          width="${boxWidth}"
+          height="24"
+          rx="3"
+          fill="${isActive ? '#1b4332' : '#fbf9f5'}"
+          fill-opacity="${isActive ? '0.96' : '0.92'}"
+          stroke="${isActive ? '#1b4332' : '#c8beae'}"
+          stroke-width="1"
+        />
+        <text
+          x="${boxX + boxWidth / 2}"
+          y="${boxY + 15.5}"
+          text-anchor="middle"
+          font-size="11"
+          font-weight="${isActive ? '600' : '500'}"
+          fill="${isActive ? '#ffffff' : '#1c1917'}"
+        >${escapeHtml(zone.shortLabel)}</text>
+      </g>
+    `;
+  }).join('');
+
+  return `
+    <svg viewBox="0 0 760 480" class="origin-map-svg" role="img" aria-label="東亞與東南亞道地藥材產區互動分佈圖">
+      <defs>
+        <linearGradient id="sea-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f3efe6"/>
+          <stop offset="100%" stop-color="#eae4d7"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Sea backdrop -->
+      <rect width="760" height="480" fill="url(#sea-bg)"/>
+
+      <!-- Climate Latitude Bands -->
+      <rect x="0" y="0" width="760" height="145" fill="#dce5df" fill-opacity="0.28"/>
+      <rect x="0" y="145" width="760" height="125" fill="#e6decb" fill-opacity="0.26"/>
+      <rect x="0" y="270" width="760" height="210" fill="#dfe6d5" fill-opacity="0.32"/>
+
+      <!-- Graticule Grid -->
+      <g stroke="#cfc6b5" stroke-width="0.7" stroke-dasharray="3 3">
+        <line x1="0" y1="80" x2="760" y2="80"/>
+        <line x1="0" y1="180" x2="760" y2="180"/>
+        <line x1="0" y1="280" x2="760" y2="280"/>
+        <line x1="0" y1="380" x2="760" y2="380"/>
+        <line x1="160" y1="0" x2="160" y2="480"/>
+        <line x1="340" y1="0" x2="340" y2="480"/>
+        <line x1="520" y1="0" x2="520" y2="480"/>
+        <line x1="680" y1="0" x2="680" y2="480"/>
+      </g>
+
+      <!-- Stylized East & Southeast Asia Landmass -->
+      <g fill="#ede6d6" stroke="#b0a48e" stroke-width="1.3" stroke-linejoin="round">
+        <!-- Main continental East Asia & Indochina -->
+        <path d="M90 38 L310 30 L420 55 L505 42 L610 68 L628 118 L585 152 L552 138 L528 164 L495 162 L485 186 L520 212 L538 242 L512 278 L466 306 L426 312 L422 338 L442 372 L434 426 L398 446 L376 420 L372 374 L350 358 L322 384 L305 362 L322 318 L295 292 L252 310 L216 286 L160 274 L112 248 L88 188 L108 112 Z"/>
+        <!-- Korean Peninsula -->
+        <path d="M562 146 L588 150 L602 182 L582 206 L566 190 L560 165 Z"/>
+        <!-- Hainan Island -->
+        <ellipse cx="446" cy="340" rx="14" ry="10"/>
+        <!-- Taiwan Island -->
+        <path d="M548 274 C556 274, 560 296, 550 314 C542 306, 540 284, 548 274 Z"/>
+        <!-- Japanese Archipelago hint -->
+        <path d="M645 142 C666 132, 686 146, 682 174 C670 198, 646 208, 628 212 C632 192, 650 174, 645 142 Z"/>
+      </g>
+
+      <!-- Major River Systems (Yellow, Yangtze, Red & Mekong) -->
+      <g fill="none" stroke="#9eb1b8" stroke-width="1.5" stroke-linecap="round" opacity="0.72">
+        <path d="M245 186 C295 178, 336 148, 382 162 C422 174, 460 192, 488 188"/>
+        <path d="M250 236 C318 244, 382 224, 444 236 C480 242, 504 232, 526 226"/>
+        <path d="M320 276 C358 300, 388 314, 418 326"/>
+        <path d="M312 284 C342 326, 366 368, 396 432"/>
+      </g>
+
+      <!-- Latitude / Climate Belt Labels -->
+      <g font-size="10.5" fill="#78716c" class="tabular-nums">
+        <text x="16" y="75">40°N · 寒溫帶林區</text>
+        <text x="16" y="175">30°N · 溫帶與黃土高原</text>
+        <text x="16" y="275">20°N · 亞熱帶季風帶</text>
+        <text x="16" y="375">10°N · 熱帶季風與南藥帶</text>
+        <text x="164" y="466">100°E</text>
+        <text x="344" y="466">110°E</text>
+        <text x="524" y="466">120°E</text>
+      </g>
+
+      <!-- Region Interactive Nodes -->
+      ${zoneNodes}
+    </svg>
+  `;
+}
+
+function renderClimateChartSvg(zone) {
+  const months = ['1月', '3月', '5月', '7月', '9月', '11月'];
+  const chartLeft = 42;
+  const chartRight = 376;
+  const chartTop = 26;
+  const chartBottom = 166;
+  const width = chartRight - chartLeft;
+  const height = chartBottom - chartTop;
+
+  const minTemp = -15;
+  const maxTemp = 35;
+  const maxRain = 350;
+
+  const stepX = width / (months.length - 1);
+
+  const barsSvg = zone.rainSeries
+    .map((rain, idx) => {
+      const cx = chartLeft + idx * stepX;
+      const barW = 22;
+      const barH = Math.max(2, (rain / maxRain) * height);
+      const y = chartBottom - barH;
+      return `
+        <rect
+          x="${cx - barW / 2}"
+          y="${y.toFixed(1)}"
+          width="${barW}"
+          height="${barH.toFixed(1)}"
+          rx="2"
+          fill="#84a38f"
+          fill-opacity="0.58"
+        />
+        <text
+          x="${cx}"
+          y="${Math.max(chartTop + 10, y - 4).toFixed(1)}"
+          text-anchor="middle"
+          font-size="9"
+          fill="#4a6453"
+          class="tabular-nums"
+        >${rain}</text>
+      `;
+    })
+    .join('');
+
+  const tempCoords = zone.tempSeries.map((temp, idx) => {
+    const cx = chartLeft + idx * stepX;
+    const norm = (temp - minTemp) / (maxTemp - minTemp);
+    const cy = chartBottom - norm * height;
+    return { cx, cy, temp };
+  });
+
+  const polylinePoints = tempCoords.map((pt) => `${pt.cx.toFixed(1)},${pt.cy.toFixed(1)}`).join(' ');
+
+  const tempNodesSvg = tempCoords
+    .map(
+      (pt) => `
+      <circle cx="${pt.cx.toFixed(1)}" cy="${pt.cy.toFixed(1)}" r="3.8" fill="#9a3412" stroke="#fbf9f5" stroke-width="1.5"/>
+      <text
+        x="${pt.cx.toFixed(1)}"
+        y="${(pt.cy - 8).toFixed(1)}"
+        text-anchor="middle"
+        font-size="9.5"
+        font-weight="600"
+        fill="#9a3412"
+        class="tabular-nums"
+      >${pt.temp}°</text>
+    `
+    )
+    .join('');
+
+  const xLabelsSvg = months
+    .map((m, idx) => {
+      const cx = chartLeft + idx * stepX;
+      return `<text x="${cx}" y="188" text-anchor="middle" font-size="10.5" fill="#57534e">${m}</text>`;
+    })
+    .join('');
+
+  return `
+    <svg viewBox="0 0 420 202" class="climate-chart-svg" role="img" aria-label="${escapeHtml(zone.name)}雙月氣溫與降水量生態圖表">
+      <!-- Legend -->
+      <g font-size="10" fill="#57534e">
+        <rect x="42" y="6" width="10" height="10" rx="1.5" fill="#84a38f" fill-opacity="0.7"/>
+        <text x="56" y="14.5">降水量 (mm)</text>
+        <circle cx="152" cy="11" r="3.5" fill="#9a3412"/>
+        <text x="160" y="14.5">雙月均溫 (°C)</text>
+      </g>
+
+      <!-- Horizontal gridlines -->
+      <g stroke="#e5dfd3" stroke-width="0.8">
+        <line x1="${chartLeft}" y1="${chartTop}" x2="${chartRight}" y2="${chartTop}"/>
+        <line x1="${chartLeft}" y1="${chartTop + height * 0.33}" x2="${chartRight}" y2="${chartTop + height * 0.33}"/>
+        <line x1="${chartLeft}" y1="${chartTop + height * 0.66}" x2="${chartRight}" y2="${chartTop + height * 0.66}"/>
+        <line x1="${chartLeft}" y1="${chartBottom}" x2="${chartRight}" y2="${chartBottom}" stroke="#c8beae"/>
+      </g>
+
+      <!-- Axis tick labels -->
+      <g font-size="9.5" fill="#78716c" class="tabular-nums">
+        <text x="36" y="${chartTop + 3}" text-anchor="end">35°</text>
+        <text x="36" y="${chartTop + height * 0.5 + 3}" text-anchor="end">10°</text>
+        <text x="36" y="${chartBottom + 3}" text-anchor="end">-15°</text>
+
+        <text x="${chartRight + 6}" y="${chartTop + 3}" text-anchor="start">350mm</text>
+        <text x="${chartRight + 6}" y="${chartTop + height * 0.5 + 3}" text-anchor="start">175mm</text>
+        <text x="${chartRight + 6}" y="${chartBottom + 3}" text-anchor="start">0mm</text>
+      </g>
+
+      <!-- Rainfall Bars -->
+      ${barsSvg}
+
+      <!-- Temperature Curve -->
+      <polyline fill="none" stroke="#9a3412" stroke-width="2" points="${polylinePoints}"/>
+      ${tempNodesSvg}
+
+      <!-- X Axis Months -->
+      ${xLabelsSvg}
+    </svg>
+  `;
+}
+
 function renderOriginsView() {
+  const selectedZone =
+    ORIGIN_ECOLOGY_ZONES.find((z) => z.id === state.selectedOriginZoneId) || ORIGIN_ECOLOGY_ZONES[0];
+  const zoneHerbs = selectedZone.herbIds.map(findPlant).filter(Boolean);
+
   const filterOptions = [
     { id: 'all', label: '全部產區' },
     { id: 'east-asia', label: '東亞溫帶' },
@@ -1097,9 +1367,103 @@ function renderOriginsView() {
       <p class="editorial-kicker">地理風土與四氣五味</p>
       <h1 class="section-title">道地產區分布與性味歸經總表</h1>
       <p class="section-subtitle">
-        藥用植物受日照、海拔與土壤微氣候塑造；下表彙整各產區代表草木，以及十二味典藏標本的性味與煎煮對照。
+        藥用植物受日照、海拔與土壤微氣候塑造；點選下方互動產區圖譜節點，檢視各生態帶氣溫降水曲線與代表性道地藥材。
       </p>
     </header>
+
+    <section class="ecology-exhibit" aria-labelledby="map-exhibit-heading">
+      <div class="catalog-header" style="margin-bottom: 1rem;">
+        <div>
+          <h2 id="map-exhibit-heading" class="section-title" style="font-size: 1.55rem;">
+            東亞與東南亞道地藥材產區互動圖譜與氣候生態
+          </h2>
+          <p class="section-subtitle">點擊圖面標註點或分區按鈕，切換檢視該產區之微氣候曲線與採收物候。</p>
+        </div>
+        <div class="filter-group" role="group" aria-label="快速切換道地產區">
+          ${ORIGIN_ECOLOGY_ZONES.map(
+            (z) => `
+            <button
+              type="button"
+              class="seg-btn ${z.id === selectedZone.id ? 'is-active' : ''}"
+              data-select-zone="${escapeHtml(z.id)}"
+            >
+              ${escapeHtml(z.code)} · ${escapeHtml(z.shortLabel)}
+            </button>
+          `
+          ).join('')}
+        </div>
+      </div>
+
+      <div class="ecology-grid">
+        <div class="map-frame">
+          ${renderOriginsMapSvg(selectedZone)}
+          <div class="map-footnote">
+            圖例：點選 01–05 產區標註檢視生態檔案 · 淡藍線標示黃河、長江、紅河與湄公河水系脈絡
+          </div>
+        </div>
+
+        <aside class="ecology-panel" aria-live="polite">
+          <div class="specimen-meta-line" style="margin-bottom: 0.35rem;">
+            <span class="tabular-nums">產區 ${escapeHtml(selectedZone.code)}</span>
+            <span aria-hidden="true">·</span>
+            <span>${escapeHtml(selectedZone.belt)}</span>
+          </div>
+          <h3 class="ecology-title">${escapeHtml(selectedZone.name)}</h3>
+          <p class="ecology-desc">${escapeHtml(selectedZone.ecologyNote)}</p>
+
+          <div class="ecology-metrics tabular-nums">
+            <div class="ecology-metric-cell">
+              <span class="metric-label">年均氣溫</span>
+              <strong>${escapeHtml(selectedZone.avgTemp)}</strong>
+            </div>
+            <div class="ecology-metric-cell">
+              <span class="metric-label">年降水量</span>
+              <strong>${escapeHtml(selectedZone.rainfall)}</strong>
+            </div>
+            <div class="ecology-metric-cell">
+              <span class="metric-label">適生海拔</span>
+              <strong>${escapeHtml(selectedZone.elevation)}</strong>
+            </div>
+          </div>
+
+          <div class="climate-chart-wrap">
+            ${renderClimateChartSvg(selectedZone)}
+          </div>
+
+          <dl class="accession-dl" style="margin-bottom: 1rem;">
+            <div class="accession-row" style="padding: 0.5rem 0;">
+              <dt>土壤基質</dt>
+              <dd>${escapeHtml(selectedZone.soil)}</dd>
+            </div>
+            <div class="accession-row" style="padding: 0.5rem 0;">
+              <dt>採收物候</dt>
+              <dd>${escapeHtml(selectedZone.phenology)}</dd>
+            </div>
+          </dl>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+            <div class="origin-herbs">
+              ${zoneHerbs
+                .map(
+                  (h) => `
+                <button type="button" class="herb-link-btn" data-open-plant="${escapeHtml(h.id)}">
+                  ${escapeHtml(h.name)}（${escapeHtml(h.vietnameseName)}）
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+            <button
+              type="button"
+              class="card-link"
+              data-sync-origin-table="${escapeHtml(selectedZone.originFilterId)}"
+            >
+              於下方總表篩選此區 →
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
 
     <section class="origin-grid" aria-label="主要產區分布">
       ${ORIGINS.map((origin) => {
@@ -1194,6 +1558,33 @@ function renderOriginsView() {
     btn.addEventListener('click', () => {
       state.originTableFilter = btn.getAttribute('data-origin-filter') || 'all';
       renderOriginsView();
+    });
+  });
+
+  appView.querySelectorAll('[data-select-zone]').forEach((el) => {
+    const activateZone = () => {
+      const zoneId = el.getAttribute('data-select-zone');
+      if (zoneId) {
+        state.selectedOriginZoneId = zoneId;
+        renderOriginsView();
+      }
+    };
+    el.addEventListener('click', activateZone);
+    el.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activateZone();
+      }
+    });
+  });
+
+  appView.querySelectorAll('[data-sync-origin-table]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filterId = btn.getAttribute('data-sync-origin-table') || 'all';
+      state.originTableFilter = filterId;
+      renderOriginsView();
+      const target = document.getElementById('matrix-heading');
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
     });
   });
 }

@@ -416,6 +416,119 @@ export const ORIGINS = [
   }
 ];
 
+export const ORIGIN_ECOLOGY_ZONES = [
+  {
+    id: 'changbai',
+    code: '01',
+    originFilterId: 'east-asia',
+    name: '長白山與東北寒溫帶林區',
+    shortLabel: '長白山・東北林區',
+    belt: '寒溫帶針闊混交林',
+    mapX: 548,
+    mapY: 112,
+    labelX: 548,
+    labelY: 76,
+    avgTemp: '3–6 °C',
+    rainfall: '700–1,000 mm',
+    elevation: '500–1,200 m',
+    soil: '山地暗棕壤與深厚腐植質層',
+    phenology: '冬季深雪休眠、夏秋溫涼緩長（5 至 6 年生採挖）',
+    ecologyNote:
+      '長白山脈林冠遮蔭與高腐植質森林土，使人參與黃耆緩慢累積人參皂苷與黃耆多醣，形成質實沉穩的道地根莖性狀。',
+    tempSeries: [-12, -2, 11, 20, 14, -4],
+    rainSeries: [18, 35, 95, 220, 110, 28],
+    herbIds: ['ginseng', 'astragalus']
+  },
+  {
+    id: 'north-china',
+    code: '02',
+    originFilterId: 'silk-road',
+    name: '西北黃土高原與河西綠洲帶',
+    shortLabel: '河西・黃土高原',
+    belt: '溫帶半乾旱草原與綠洲',
+    mapX: 332,
+    mapY: 174,
+    labelX: 256,
+    labelY: 138,
+    avgTemp: '8–11 °C',
+    rainfall: '220–450 mm',
+    elevation: '1,000–1,600 m',
+    soil: '砂質黃土與微鹼性黃河灌淤土',
+    phenology: '日照長、晝夜溫差逾 14 °C，夏秋採果、春秋挖根',
+    ecologyNote:
+      '高強度日照與少雨乾燥脅迫，促使甘草根系深扎並富集甜味甘草酸，亦讓寧夏枸杞果實積聚高含量多醣體與類胡蘿蔔素。',
+    tempSeries: [-6, 5, 16, 24, 15, 1],
+    rainSeries: [6, 15, 42, 88, 45, 10],
+    herbIds: ['licorice', 'goji']
+  },
+  {
+    id: 'jianghuai',
+    code: '03',
+    originFilterId: 'east-asia',
+    name: '江淮流域與華東丘陵林帶',
+    shortLabel: '江淮・華東丘陵',
+    belt: '北亞熱帶濕潤季風區',
+    mapX: 486,
+    mapY: 224,
+    labelX: 562,
+    labelY: 212,
+    avgTemp: '14–17 °C',
+    rainfall: '1,050–1,450 mm',
+    elevation: '150–800 m',
+    soil: '微酸性黃棕壤與丘陵砂壤土',
+    phenology: '春夏之交採花葉、深秋採種實與黃葉',
+    ecologyNote:
+      '四季季風節律分明，初夏梅雨前後採摘金銀花蕾與端陽艾葉，其綠原酸與揮發油活性最高；秋霜微降則利於銀杏葉黃酮積累。',
+    tempSeries: [3, 10, 20, 28, 22, 9],
+    rainSeries: [48, 85, 155, 210, 115, 55],
+    herbIds: ['artemisia', 'ginkgo', 'honeysuckle']
+  },
+  {
+    id: 'lingnan-langson',
+    code: '04',
+    originFilterId: 'southeast-asia',
+    name: '越北諒山・安沛山地與桂西南',
+    shortLabel: '越北諒山・桂西南',
+    belt: '亞熱帶喀斯特山地常綠林',
+    mapX: 396,
+    mapY: 312,
+    labelX: 282,
+    labelY: 292,
+    avgTemp: '20–23 °C',
+    rainfall: '1,400–1,800 mm',
+    elevation: '350–1,100 m',
+    soil: '喀斯特石灰岩紅壤與山地黃壤',
+    phenology: '山嵐霧氣終年潤澤，秋冬採果實與剝取厚皮',
+    ecologyNote:
+      '越中邊境諒山（Lạng Sơn）與安沛（Yên Bái）石灰岩山地排水佳且濕度穩定，孕育芳香極濃的八角（Đại hồi）與肉桂（Nhục quế）。',
+    tempSeries: [13, 18, 25, 28, 25, 17],
+    rainSeries: [38, 72, 195, 295, 165, 48],
+    herbIds: ['star-anise', 'cinnamon-cassia']
+  },
+  {
+    id: 'vietnam-delta',
+    code: '05',
+    originFilterId: 'southeast-asia',
+    name: '越南中南部平原與三角洲濕地',
+    shortLabel: '越南平原・南藥帶',
+    belt: '熱帶季風與沖積濕地生態帶',
+    mapX: 404,
+    mapY: 402,
+    labelX: 520,
+    labelY: 392,
+    avgTemp: '25–28 °C',
+    rainfall: '1,750–2,200 mm',
+    elevation: '5–180 m',
+    soil: '肥沃沖積壤土與熱帶紅壤',
+    phenology: '乾濕兩季分明，雨季前後採全草、冬春採成熟根莖',
+    ecologyNote:
+      '充沛熱量與季風雨季促成「南藥（Thuốc Nam）」草本繁茂，積雪草（Rau má）匍匐成片、薑黃（Nghệ vàng）與生薑（Gừng）富含薑黃素與薑辣素。',
+    tempSeries: [22, 26, 29, 28, 27, 24],
+    rainSeries: [22, 55, 210, 310, 245, 68],
+    herbIds: ['centella', 'turmeric', 'ginger']
+  }
+];
+
 export const CLASSICS = [
   {
     era: '東漢（約公元一至二世紀）',
