@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="金銀花 Lonicera japonica 植物標本圖譜">
+  <defs>
+    <radialGradient id="paper-honeysuckle" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#FAF7F0"/>
+      <stop offset="100%" stop-color="#EAE2D3"/>
+    </radialGradient>
+    <linearGradient id="gold-petal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7DF88"/>
+      <stop offset="100%" stop-color="#D9A336"/>
+    </linearGradient>
+    <linearGradient id="silver-petal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EAE4D3"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#paper-honeysuckle)"/>
+  <rect x="28" y="28" width="744" height="544" fill="none" stroke="#D5CCBC" stroke-width="1"/>
+  <rect x="34" y="34" width="732" height="532" fill="none" stroke="#E5DEC9" stroke-width="0.75"/>
+
+  <!-- Twining vine -->
+  <path d="M180 518 C210 422, 268 358, 338 286 C398 224, 468 182, 566 132" fill="none" stroke="#6B5E42" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Opposite ovate green leaves -->
+  <g fill="#537744" stroke="#283F21" stroke-width="1.3">
+    <path d="M236 410 C186 412, 152 384, 144 344 C184 344, 218 370, 236 410 Z"/>
+    <path d="M242 406 C284 422, 314 454, 320 494 C280 486, 250 452, 242 406 Z"/>
+    <path d="M312 316 C264 310, 232 278, 228 236 C268 242, 298 274, 312 316 Z"/>
+    <path d="M318 312 C366 322, 400 354, 410 394 C370 390, 336 356, 318 312 Z"/>
+    <path d="M406 232 C362 216, 338 180, 340 140 C378 154, 400 190, 406 232 Z"/>
+    <path d="M412 228 C456 244, 486 278, 492 318 C452 308, 424 274, 412 228 Z"/>
+  </g>
+
+  <!-- Paired Golden Blossom (older flower) -->
+  <g transform="translate(492, 184) rotate(18)" stroke="#75551B" stroke-width="1.1">
+    <path d="M0 0 C18 -24, 52 -32, 82 -26 C72 -12, 42 -2, 0 0 Z" fill="url(#gold-petal)"/>
+    <path d="M0 0 C22 -10, 62 -10, 92 4 C74 14, 40 14, 0 0 Z" fill="url(#gold-petal)"/>
+    <path d="M0 0 C18 14, 48 34, 72 52 C50 48, 24 26, 0 0 Z" fill="url(#gold-petal)"/>
+    <path d="M2 0 C38 -4, 72 -6, 102 -12" fill="none" stroke="#9C7124" stroke-width="1"/>
+    <path d="M2 2 C38 8, 72 16, 98 28" fill="none" stroke="#9C7124" stroke-width="1"/>
+    <circle cx="102" cy="-12" r="2.8" fill="#B57B1C"/>
+    <circle cx="98" cy="28" r="2.8" fill="#B57B1C"/>
+  </g>
+
+  <!-- Paired Silver-White Blossom (newly opened) -->
+  <g transform="translate(468, 168) rotate(-28)" stroke="#7C7768" stroke-width="1.1">
+    <path d="M0 0 C18 -24, 54 -34, 86 -26 C74 -12, 44 -2, 0 0 Z" fill="url(#silver-petal)"/>
+    <path d="M0 0 C24 -8, 64 -8, 96 6 C76 16, 40 14, 0 0 Z" fill="url(#silver-petal)"/>
+    <path d="M0 0 C18 16, 48 36, 70 54 C48 48, 22 26, 0 0 Z" fill="url(#silver-petal)"/>
+    <path d="M2 0 C38 -4, 76 -6, 106 -12" fill="none" stroke="#A69B7B" stroke-width="1"/>
+    <path d="M2 2 C38 8, 74 16, 100 28" fill="none" stroke="#A69B7B" stroke-width="1"/>
+    <circle cx="106" cy="-12" r="2.8" fill="#D4A642"/>
+    <circle cx="100" cy="28" r="2.8" fill="#D4A642"/>
+  </g>
+
+  <!-- Unopened buds at tip -->
+  <g transform="translate(566, 132)" stroke="#5F6B43" stroke-width="1">
+    <path d="M0 0 C18 -26, 46 -42, 68 -46 C54 -24, 28 -8, 0 0 Z" fill="#E9E4C9"/>
+    <path d="M0 0 C28 -12, 56 -14, 80 -8 C56 4, 26 6, 0 0 Z" fill="#DFE3BA"/>
+  </g>
+
+  <g transform="translate(560, 520)" stroke="#57534E" stroke-width="1">
+    <line x1="0" y1="0" x2="150" y2="0"/>
+    <line x1="0" y1="-5" x2="0" y2="5"/>
+    <line x1="150" y1="-5" x2="150" y2="5"/>
+    <text x="0" y="18" font-family="Georgia, serif" font-size="11" fill="#57534E" stroke="none">Scale 1 : 1 cm</text>
+  </g>
+  <text x="58" y="68" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#57534E">Herbarium Plate XI · Lonicera japonica Thunb.</text>
+</svg>

@@ -1,0 +1,1200 @@
+import {
+  HERO_MEDIA,
+  PLANTS,
+  ORIGINS,
+  CLASSICS,
+  PREPARATION_METHODS
+} from './plants-data.js';
+
+const STORAGE_KEY = 'traditional_herbs_apothecary_v1';
+
+const state = {
+  route: 'catalog',
+  plantId: null,
+  searchQuery: '',
+  natureFilter: 'all',
+  partFilter: 'all',
+  originTableFilter: 'all',
+  savedMap: loadSavedFromStorage(),
+  confirmClearDrawer: false
+};
+
+const appView = document.getElementById('app-view');
+const savedCountEl = document.getElementById('saved-count');
+const drawerEl = document.getElementById('apothecary-drawer');
+const drawerBackdropEl = document.getElementById('drawer-backdrop');
+const drawerBodyEl = document.getElementById('drawer-body');
+const openApothecaryBtn = document.getElementById('open-apothecary-btn');
+const closeApothecaryBtn = document.getElementById('close-apothecary-btn');
+const exportNotesBtn = document.getElementById('export-notes-btn');
+const clearApothecaryBtn = document.getElementById('clear-apothecary-btn');
+const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+const mobileNavPanel = document.getElementById('mobile-nav-panel');
+const lightboxModal = document.getElementById('lightbox-modal');
+const lightboxImg = document.getElementById('lightbox-img');
+const lightboxCaption = document.getElementById('lightbox-caption');
+const closeLightboxBtn = document.getElementById('close-lightbox-btn');
+
+/* ==========================================================================
+   Utilities & Safe Escaping
+   ========================================================================== */
+
+function escapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function loadSavedFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function persistSavedToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedMap));
+  } catch {
+    // Storage unavailable in restricted browser context
+  }
+}
+
+function getSavedCount() {
+  return Object.keys(state.savedMap).length;
+}
+
+function updateSavedCountBadge() {
+  if (savedCountEl) {
+    savedCountEl.textContent = String(getSavedCount());
+  }
+}
+
+function toggleSavePlant(plantId) {
+  if (state.savedMap[plantId]) {
+    delete state.savedMap[plantId];
+  } else {
+    state.savedMap[plantId] = {
+      note: '',
+      savedAt: new Date().toISOString().slice(0, 10)
+    };
+  }
+  state.confirmClearDrawer = false;
+  persistSavedToStorage();
+  updateSavedCountBadge();
+  renderCurrentView(false);
+  if (!drawerEl.hidden) {
+    renderDrawerContent();
+  }
+}
+
+function findPlant(id) {
+  return PLANTS.find((item) => item.id === id) || null;
+}
+
+function renderResilientImage(src, alt, titleText, latinText, extraClass = '') {
+  return `
+    <img
+      src="${escapeHtml(src)}"
+      alt="${escapeHtml(alt)}"
+      referrerpolicy="no-referrer"
+      class="${escapeHtml(extraClass)}"
+      data-fallback-img="true"
+    />
+    <div class="img-fallback" aria-hidden="true">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+        <path d="M12 21c-4.5-3.5-7-7.5-7-12a7 7 0 0 1 14 0c0 4.5-2.5 8.5-7 12Z"/>
+        <path d="M12 9v9"/>
+        <path d="M12 13l3-2.5"/>
+        <path d="M12 15.5l-3-2.5"/>
+      </svg>
+      <strong>${escapeHtml(titleText)}</strong>
+      <span style="font-family: var(--font-serif-latin); font-style: italic; font-size: 0.85rem;">${escapeHtml(latinText)}</span>
+    </div>
+  `;
+}
+
+function bindImageFallbacks(container) {
+  const images = container.querySelectorAll('img[data-fallback-img="true"]');
+  images.forEach((img) => {
+    img.addEventListener('error', () => {
+      img.style.display = 'none';
+      const fallback = img.nextElementSibling;
+      if (fallback && fallback.classList.contains('img-fallback')) {
+        fallback.classList.add('is-visible');
+      }
+    });
+  });
+}
+
+/* ==========================================================================
+   SPA Hash Router
+   ========================================================================== */
+
+function parseHashRoute() {
+  const rawHash = window.location.hash || '#/';
+  const cleanHash = rawHash.startsWith('#') ? rawHash.slice(1) : rawHash;
+  const parts = cleanHash.split('/').filter(Boolean);
+
+  if (parts.length === 0) {
+    state.route = 'catalog';
+    state.plantId = null;
+  } else if (parts[0] === 'plant' && parts[1]) {
+    state.route = 'detail';
+    state.plantId = parts[1];
+  } else if (parts[0] === 'origins') {
+    state.route = 'origins';
+    state.plantId = null;
+  } else if (parts[0] === 'archive') {
+    state.route = 'archive';
+    state.plantId = null;
+  } else if (parts[0] === 'guide') {
+    state.route = 'guide';
+    state.plantId = null;
+  } else {
+    state.route = 'catalog';
+    state.plantId = null;
+  }
+}
+
+function navigateTo(hashPath) {
+  if (window.location.hash === hashPath) {
+    renderCurrentView(true);
+  } else {
+    window.location.hash = hashPath;
+  }
+  closeMobileMenu();
+}
+
+function updateActiveNavLinks() {
+  const activeKey = state.route === 'detail' ? 'catalog' : state.route;
+  document.querySelectorAll('[data-nav]').forEach((link) => {
+    const key = link.getAttribute('data-nav');
+    if (key === activeKey && !link.classList.contains('brand-mark')) {
+      link.classList.add('is-active');
+    } else {
+      link.classList.remove('is-active');
+    }
+  });
+}
+
+/* ==========================================================================
+   View 1: Catalog & Exhibition Home
+   ========================================================================== */
+
+function getFilteredPlants() {
+  const q = state.searchQuery.trim().toLowerCase();
+  return PLANTS.filter((plant) => {
+    const matchesNature = state.natureFilter === 'all' || plant.natureGroup === state.natureFilter;
+    const matchesPart = state.partFilter === 'all' || plant.part === state.partFilter;
+    if (!matchesNature || !matchesPart) return false;
+    if (!q) return true;
+    const haystack = [
+      plant.name,
+      plant.vietnameseName,
+      plant.latin,
+      plant.family,
+      plant.nature,
+      plant.summary,
+      plant.traditionalUses,
+      plant.originText
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(q);
+  });
+}
+
+function renderCatalogView() {
+  const filtered = getFilteredPlants();
+  const isUnfiltered =
+    !state.searchQuery.trim() && state.natureFilter === 'all' && state.partFilter === 'all';
+  const leadPlant = isUnfiltered ? PLANTS[0] : null;
+  const gridPlants = leadPlant ? filtered.slice(1) : filtered;
+
+  const natures = ['all', '溫熱補益', '平性調和', '寒涼清熱'];
+  const parts = ['all', '根莖類', '葉花類', '果實種子', '全草類'];
+
+  appView.innerHTML = `
+    <section class="hero-split" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <p class="editorial-kicker">典藏特展 · 東亞與東南亞本草植物圖譜</p>
+        <p class="latin-subtitle">Thế giới cây thuốc truyền thống · Herbarium Compendium</p>
+        <h1 id="hero-heading" class="hero-title">草木有靈：傳統藥用植物的世界</h1>
+        <p class="hero-lead">
+          從《神農本草經》的上品根莖到越南醫祖慧靜《南藥神效》的熱帶草木，本圖鑑收錄十二味跨越山川與氣候帶的經典藥用植物，整理其形態辨識、性味歸經、產地風土與煎煮炮製脈絡。
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn-primary" id="scroll-to-catalog">瀏覽植物圖譜</button>
+          <a href="#/origins" class="btn-secondary">查閱性味與產地對照</a>
+        </div>
+      </div>
+      <div class="hero-media">
+        ${renderResilientImage(
+          HERO_MEDIA.src,
+          HERO_MEDIA.alt,
+          '傳統藥用植物典藏案頭',
+          'Thế giới cây thuốc truyền thống'
+        )}
+        <div class="hero-caption">${escapeHtml(HERO_MEDIA.caption)}</div>
+      </div>
+    </section>
+
+    <section class="archive-strip" aria-label="圖鑑典藏概要">
+      <div class="strip-cell">
+        <span class="strip-label">典藏藥用標本</span>
+        <span class="strip-value tabular-nums">${PLANTS.length} 味經典植物</span>
+      </div>
+      <div class="strip-cell">
+        <span class="strip-label">地理與風土跨度</span>
+        <span class="strip-value tabular-nums">東亞 · 越南南藥 · 絲路</span>
+      </div>
+      <div class="strip-cell">
+        <span class="strip-label">收載傳統醫籍</span>
+        <span class="strip-value tabular-nums">4 部核心本草典籍</span>
+      </div>
+      <div class="strip-cell">
+        <span class="strip-label">個人研習典藏</span>
+        <span class="strip-value tabular-nums" id="strip-saved-readout">${getSavedCount()} 味已收錄藥匣</span>
+      </div>
+    </section>
+
+    <section id="catalog-section" aria-labelledby="catalog-heading">
+      <div class="catalog-header">
+        <div>
+          <h2 id="catalog-heading" class="section-title">標本檢索與分類圖錄</h2>
+          <p class="section-subtitle">依中文藥名、越南傳統名稱（Tên cây thuốc）、拉丁學名或功效檢索標本。</p>
+        </div>
+        <div class="search-box">
+          <input
+            type="search"
+            id="catalog-search-input"
+            class="search-input"
+            value="${escapeHtml(state.searchQuery)}"
+            placeholder="搜尋人參、Ngải cứu、清熱..."
+            aria-label="搜尋藥用植物"
+          />
+          ${
+            state.searchQuery
+              ? '<button type="button" id="clear-search-btn" class="search-clear" aria-label="清除搜尋文字">清除</button>'
+              : ''
+          }
+        </div>
+      </div>
+
+      <div class="filter-toolbar" role="region" aria-label="標本篩選工具">
+        <div class="filter-group" role="group" aria-label="依四氣藥性篩選">
+          <span class="filter-label">藥性分類</span>
+          ${natures
+            .map(
+              (item) => `
+              <button
+                type="button"
+                class="seg-btn ${state.natureFilter === item ? 'is-active' : ''}"
+                data-nature-filter="${escapeHtml(item)}"
+              >
+                ${item === 'all' ? '全部藥性' : escapeHtml(item)}
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+
+        <div class="filter-group">
+          <label for="part-filter-select" class="filter-label">入藥部位</label>
+          <select id="part-filter-select" class="select-control">
+            ${parts
+              .map(
+                (p) => `
+                <option value="${escapeHtml(p)}" ${state.partFilter === p ? 'selected' : ''}>
+                  ${p === 'all' ? '全部入藥部位' : escapeHtml(p)}
+                </option>
+              `
+              )
+              .join('')}
+          </select>
+        </div>
+      </div>
+
+      <p class="catalog-status tabular-nums">
+        共顯示 ${filtered.length} 筆標本（總收錄 ${PLANTS.length} 筆）
+      </p>
+
+      ${
+        leadPlant
+          ? `
+        <article class="lead-specimen">
+          <div class="lead-media card-thumb" data-open-plant="${escapeHtml(leadPlant.id)}">
+            ${renderResilientImage(
+              leadPlant.image,
+              `${leadPlant.name} ${leadPlant.latin} 植物標本`,
+              leadPlant.name,
+              leadPlant.latin
+            )}
+          </div>
+          <div class="lead-content">
+            <div class="specimen-meta-line">
+              <span>典藏首選 ${escapeHtml(leadPlant.accession)}</span>
+              <span aria-hidden="true">·</span>
+              <span>${escapeHtml(leadPlant.family)}</span>
+              <span aria-hidden="true">·</span>
+              <span>${escapeHtml(leadPlant.nature)}</span>
+            </div>
+            <h3 class="lead-title">${escapeHtml(leadPlant.name)}（${escapeHtml(leadPlant.vietnameseName)}）</h3>
+            <p class="specimen-latin">${escapeHtml(leadPlant.latin)}</p>
+            <p class="lead-summary">${escapeHtml(leadPlant.summary)}</p>
+            <div class="card-actions">
+              <button type="button" class="btn-primary" data-open-plant="${escapeHtml(leadPlant.id)}">
+                閱讀完整本草誌
+              </button>
+              <button
+                type="button"
+                class="save-toggle ${state.savedMap[leadPlant.id] ? 'is-saved' : ''}"
+                data-save-plant="${escapeHtml(leadPlant.id)}"
+              >
+                ${state.savedMap[leadPlant.id] ? '已收錄至藥匣' : '收藏至藥匣'}
+              </button>
+            </div>
+          </div>
+        </article>
+      `
+          : ''
+      }
+
+      ${
+        gridPlants.length > 0
+          ? `
+        <div class="specimen-grid">
+          ${gridPlants
+            .map((plant) => {
+              const isSaved = Boolean(state.savedMap[plant.id]);
+              return `
+                <article class="specimen-card">
+                  <div class="card-thumb" data-open-plant="${escapeHtml(plant.id)}">
+                    ${renderResilientImage(
+                      plant.image,
+                      `${plant.name} ${plant.latin} 標本圖像`,
+                      plant.name,
+                      plant.latin
+                    )}
+                  </div>
+                  <div class="card-body">
+                    <div class="specimen-meta-line">
+                      <span class="tabular-nums">${escapeHtml(plant.accession)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>${escapeHtml(plant.part)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>${escapeHtml(plant.natureGroup)}</span>
+                    </div>
+                    <button type="button" class="card-title-btn" data-open-plant="${escapeHtml(plant.id)}">
+                      ${escapeHtml(plant.name)}（${escapeHtml(plant.vietnameseName)}）
+                    </button>
+                    <p class="card-latin">${escapeHtml(plant.latin)}</p>
+                    <p class="card-excerpt">${escapeHtml(plant.summary)}</p>
+                    <div class="card-footer">
+                      <button type="button" class="card-link" data-open-plant="${escapeHtml(plant.id)}">
+                        檢視標本詳情
+                      </button>
+                      <button
+                        type="button"
+                        class="save-toggle ${isSaved ? 'is-saved' : ''}"
+                        data-save-plant="${escapeHtml(plant.id)}"
+                      >
+                        ${isSaved ? '已收錄' : '收藏'}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            })
+            .join('')}
+        </div>
+      `
+          : !leadPlant
+            ? `
+        <div class="empty-state">
+          <h3>查無符合條件的藥用植物標本</h3>
+          <p>請嘗試更改搜尋關鍵字或重設藥性與入藥部位篩選條件。</p>
+          <button type="button" class="btn-secondary" id="reset-filters-btn">顯示全部十二味標本</button>
+        </div>
+      `
+            : ''
+      }
+    </section>
+  `;
+
+  bindImageFallbacks(appView);
+  bindCatalogEvents();
+}
+
+function bindCatalogEvents() {
+  const scrollBtn = document.getElementById('scroll-to-catalog');
+  if (scrollBtn) {
+    scrollBtn.addEventListener('click', () => {
+      const target = document.getElementById('catalog-section');
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  const searchInput = document.getElementById('catalog-search-input');
+  if (searchInput) {
+    searchInput.addEventListener('input', (event) => {
+      state.searchQuery = event.target.value;
+      const cursorPos = event.target.selectionStart;
+      renderCatalogView();
+      const refreshedInput = document.getElementById('catalog-search-input');
+      if (refreshedInput) {
+        refreshedInput.focus();
+        if (typeof cursorPos === 'number') {
+          refreshedInput.setSelectionRange(cursorPos, cursorPos);
+        }
+      }
+    });
+  }
+
+  const clearBtn = document.getElementById('clear-search-btn');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      state.searchQuery = '';
+      renderCatalogView();
+    });
+  }
+
+  document.querySelectorAll('[data-nature-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.natureFilter = btn.getAttribute('data-nature-filter') || 'all';
+      renderCatalogView();
+    });
+  });
+
+  const partSelect = document.getElementById('part-filter-select');
+  if (partSelect) {
+    partSelect.addEventListener('change', (event) => {
+      state.partFilter = event.target.value;
+      renderCatalogView();
+    });
+  }
+
+  const resetBtn = document.getElementById('reset-filters-btn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      state.searchQuery = '';
+      state.natureFilter = 'all';
+      state.partFilter = 'all';
+      renderCatalogView();
+    });
+  }
+
+  bindSpecimenCardClicks(appView);
+}
+
+function bindSpecimenCardClicks(container) {
+  container.querySelectorAll('[data-open-plant]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const id = el.getAttribute('data-open-plant');
+      if (id) navigateTo(`#/plant/${id}`);
+    });
+  });
+
+  container.querySelectorAll('[data-save-plant]').forEach((btn) => {
+    btn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const id = btn.getAttribute('data-save-plant');
+      if (id) toggleSavePlant(id);
+    });
+  });
+}
+
+/* ==========================================================================
+   View 2: Specimen Monograph Detail View (Accession Layout)
+   ========================================================================== */
+
+function renderDetailView(plantId) {
+  const plant = findPlant(plantId);
+  if (!plant) {
+    appView.innerHTML = `
+      <div class="empty-state">
+        <h3>找不到指定的標本檔案</h3>
+        <p>該標本編號可能已移動或不存在於目前圖譜中。</p>
+        <a href="#/" class="btn-primary">返回植物圖譜</a>
+      </div>
+    `;
+    return;
+  }
+
+  const isSaved = Boolean(state.savedMap[plant.id]);
+  const relatedPlants = (plant.relatedIds || []).map(findPlant).filter(Boolean);
+
+  appView.innerHTML = `
+    <nav class="breadcrumb" aria-label="麵包屑導覽">
+      <a href="#/">植物圖譜</a>
+      <span aria-hidden="true">/</span>
+      <span>${escapeHtml(plant.family)}</span>
+      <span aria-hidden="true">/</span>
+      <span>${escapeHtml(plant.name)}</span>
+    </nav>
+
+    <section class="accession-grid" aria-labelledby="accession-heading">
+      <div class="accession-viewer">
+        <div class="accession-img-wrap">
+          ${renderResilientImage(
+            plant.image,
+            `${plant.name} ${plant.latin} 植物標本圖像`,
+            plant.name,
+            plant.latin
+          )}
+        </div>
+        <div class="viewer-caption-bar">
+          <span>${escapeHtml(plant.imageCaption)}</span>
+          <button type="button" class="btn-ghost" id="open-lightbox-btn">放大檢視標本</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="specimen-meta-line">
+          <span class="tabular-nums">館藏編號 ${escapeHtml(plant.accession)}</span>
+          <span aria-hidden="true">·</span>
+          <span>${escapeHtml(plant.classicSource)}</span>
+        </div>
+        <h1 id="accession-heading" class="accession-title">${escapeHtml(plant.name)}</h1>
+        <p class="accession-latin">${escapeHtml(plant.latin)}</p>
+
+        <dl class="accession-dl">
+          <div class="accession-row">
+            <dt>越南傳統名稱</dt>
+            <dd>${escapeHtml(plant.vietnameseName)}</dd>
+          </div>
+          <div class="accession-row">
+            <dt>植物科屬</dt>
+            <dd>${escapeHtml(plant.family)}</dd>
+          </div>
+          <div class="accession-row">
+            <dt>性味分類</dt>
+            <dd>${escapeHtml(plant.nature)}</dd>
+          </div>
+          <div class="accession-row">
+            <dt>傳統歸經</dt>
+            <dd>${escapeHtml(plant.meridians)}</dd>
+          </div>
+          <div class="accession-row">
+            <dt>入藥部位</dt>
+            <dd>${escapeHtml(plant.partDetail)}</dd>
+          </div>
+          <div class="accession-row">
+            <dt>主要道地產區</dt>
+            <dd>${escapeHtml(plant.originText)}</dd>
+          </div>
+          <div class="accession-row">
+            <dt>採收時節</dt>
+            <dd>${escapeHtml(plant.harvestSeason)}</dd>
+          </div>
+        </dl>
+
+        <div class="card-actions">
+          <button type="button" class="btn-primary" data-save-plant="${escapeHtml(plant.id)}">
+            ${isSaved ? '已收錄至我的藥匣' : '收藏標本至藥匣'}
+          </button>
+          <a href="#/guide" class="btn-secondary">前往煎煮劑量試算</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="monograph-body" aria-label="植物學與本草詳論">
+      <div class="prose-column">
+        <div class="prose-section">
+          <h2>一、植物形態辨識</h2>
+          <p class="drop-cap">${escapeHtml(plant.morphology)}</p>
+        </div>
+
+        <div class="prose-section">
+          <h2>二、傳統醫藥應用與效能</h2>
+          <p>${escapeHtml(plant.traditionalUses)}</p>
+        </div>
+
+        <div class="prose-section">
+          <h2>三、採製炮製與煎煮方法</h2>
+          <p>${escapeHtml(plant.preparation)}</p>
+        </div>
+      </div>
+
+      <aside class="margin-rail" aria-label="標本旁註與相關藥材">
+        <div class="margin-note safety-note">
+          <h3>用藥宜忌與辨偽提示</h3>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--text-primary); line-height: 1.7;">
+            ${escapeHtml(plant.safety)}
+          </p>
+        </div>
+
+        <div class="margin-note">
+          <h3>主要植物化學成分</h3>
+          <ul>
+            ${plant.compounds.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="margin-note">
+          <h3>煎煮與日常參考量</h3>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--text-secondary);" class="tabular-nums">
+            建議煎法：${escapeHtml(plant.decoctionType)}<br />
+            單人參考用量：${plant.baseDosageGrams} 公克 ／ 加水 ${plant.waterRatioMl} 毫升
+          </p>
+        </div>
+
+        ${
+          relatedPlants.length > 0
+            ? `
+          <div class="margin-note">
+            <h3>常與配伍或同區藥材</h3>
+            <div class="related-list">
+              ${relatedPlants
+                .map(
+                  (rel) => `
+                <button type="button" class="related-item-btn" data-open-plant="${escapeHtml(rel.id)}">
+                  <span>${escapeHtml(rel.name)}（${escapeHtml(rel.vietnameseName)}）</span>
+                  <span style="color: var(--text-muted); font-size: 0.8rem;">${escapeHtml(rel.natureGroup)}</span>
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        `
+            : ''
+        }
+      </aside>
+    </section>
+  `;
+
+  bindImageFallbacks(appView);
+  bindSpecimenCardClicks(appView);
+
+  const lightboxBtn = document.getElementById('open-lightbox-btn');
+  if (lightboxBtn) {
+    lightboxBtn.addEventListener('click', () => {
+      openLightbox(plant.image, `${plant.name} · ${plant.latin} — ${plant.imageCaption}`);
+    });
+  }
+}
+
+/* ==========================================================================
+   View 3: Origins & Properties Matrix
+   ========================================================================== */
+
+function renderOriginsView() {
+  const filterOptions = [
+    { id: 'all', label: '全部產區' },
+    { id: 'east-asia', label: '東亞溫帶' },
+    { id: 'southeast-asia', label: '東南亞與越南' },
+    { id: 'silk-road', label: '西北乾旱帶' }
+  ];
+
+  const tablePlants =
+    state.originTableFilter === 'all'
+      ? PLANTS
+      : PLANTS.filter((p) => p.originId === state.originTableFilter);
+
+  appView.innerHTML = `
+    <header class="page-header">
+      <p class="editorial-kicker">地理風土與四氣五味</p>
+      <h1 class="section-title">道地產區分布與性味歸經總表</h1>
+      <p class="section-subtitle">
+        藥用植物受日照、海拔與土壤微氣候塑造；下表彙整各產區代表草木，以及十二味典藏標本的性味與煎煮對照。
+      </p>
+    </header>
+
+    <section class="origin-grid" aria-label="主要產區分布">
+      ${ORIGINS.map((origin) => {
+        const herbs = origin.herbIds.map(findPlant).filter(Boolean);
+        return `
+          <article class="origin-card">
+            <div class="specimen-meta-line">
+              <span>${escapeHtml(origin.climate)}</span>
+            </div>
+            <h3>${escapeHtml(origin.region)}</h3>
+            <p class="card-latin" style="margin-bottom: 0.5rem;">${escapeHtml(origin.vietnameseLabel)}</p>
+            <p>${escapeHtml(origin.description)}</p>
+            <div class="origin-herbs">
+              ${herbs
+                .map(
+                  (h) => `
+                <button type="button" class="herb-link-btn" data-open-plant="${escapeHtml(h.id)}">
+                  ${escapeHtml(h.name)} · ${escapeHtml(h.vietnameseName)}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </article>
+        `;
+      }).join('')}
+    </section>
+
+    <section aria-labelledby="matrix-heading">
+      <div class="catalog-header" style="margin-bottom: 1rem;">
+        <div>
+          <h2 id="matrix-heading" class="section-title" style="font-size: 1.5rem;">本草性味與煎法對照矩陣</h2>
+        </div>
+        <div class="filter-group" role="group" aria-label="依產區篩選對照表">
+          ${filterOptions
+            .map(
+              (opt) => `
+            <button
+              type="button"
+              class="seg-btn ${state.originTableFilter === opt.id ? 'is-active' : ''}"
+              data-origin-filter="${escapeHtml(opt.id)}"
+            >
+              ${escapeHtml(opt.label)}
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>編號</th>
+              <th>中文藥名 / 越南名</th>
+              <th>拉丁學名</th>
+              <th>性味</th>
+              <th>入藥部位</th>
+              <th>煎煮方式</th>
+              <th>主要產區</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tablePlants
+              .map(
+                (p) => `
+              <tr>
+                <td class="tabular-nums">${escapeHtml(p.accession)}</td>
+                <td>
+                  <button type="button" class="card-link" data-open-plant="${escapeHtml(p.id)}" style="padding: 0;">
+                    ${escapeHtml(p.name)}（${escapeHtml(p.vietnameseName)}）
+                  </button>
+                </td>
+                <td style="font-family: var(--font-serif-latin); font-style: italic;">${escapeHtml(p.latin)}</td>
+                <td>${escapeHtml(p.nature)}</td>
+                <td>${escapeHtml(p.part)}</td>
+                <td>${escapeHtml(p.decoctionType)}</td>
+                <td>${escapeHtml(p.originText)}</td>
+              </tr>
+            `
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  `;
+
+  bindSpecimenCardClicks(appView);
+  appView.querySelectorAll('[data-origin-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.originTableFilter = btn.getAttribute('data-origin-filter') || 'all';
+      renderOriginsView();
+    });
+  });
+}
+
+/* ==========================================================================
+   View 4: Classical Texts Archive
+   ========================================================================== */
+
+function renderArchiveView() {
+  appView.innerHTML = `
+    <header class="page-header">
+      <p class="editorial-kicker">文獻源流與跨文化醫學史</p>
+      <h1 class="section-title">古籍典藏：從神農本草到南藥神效</h1>
+      <p class="section-subtitle">
+        梳理東亞漢醫本草與越南「南藥」傳統千年對話的文獻脈絡，見證藥用植物知識的系統化與在地演變。
+      </p>
+    </header>
+
+    <article class="prose-column" style="max-width: 72ch; margin-bottom: 2.5rem;">
+      <p class="drop-cap" style="font-size: 1.05rem; line-height: 1.88; color: var(--text-secondary);">
+        傳統藥用植物的知識並非靜止的標本陳列，而是在地方風土與臨床經驗中不斷校訂的活態文獻。在中華本草體系裡，《神農本草經》奠定了藥物分品與四氣五味的理論骨架；及至十四世紀，越南陳朝醫祖慧靜法師提出「南藥治南人」之宏旨，將積雪草、薑黃、艾葉與八角等熱帶植物整合為系統化的《南藥神效》，使北藥與南藥在東亞與中南半島交融出豐富而務實的草木療癒傳統。
+      </p>
+    </article>
+
+    <blockquote class="pull-quote">
+      「南藥治南人——草木隨水土而生，藥性因風土而備；識其形、辨其性、得其時，方能盡草木之靈。」
+      <cite>—— 參酌十四世紀越南醫祖慧靜《南藥神效》本草精神彙編</cite>
+    </blockquote>
+
+    <section aria-label="歷代經典本草時間軸">
+      <div class="timeline-list">
+        ${CLASSICS.map(
+          (item) => `
+          <article class="timeline-item">
+            <div class="timeline-era">${escapeHtml(item.era)}</div>
+            <div>
+              <h3>${escapeHtml(item.title)}</h3>
+              <p class="specimen-meta-line" style="margin-bottom: 0.6rem;">${escapeHtml(item.subtitle)}</p>
+              <p>${escapeHtml(item.description)}</p>
+            </div>
+          </article>
+        `
+        ).join('')}
+      </div>
+    </section>
+  `;
+}
+
+/* ==========================================================================
+   View 5: Decoction & Preparation Guide + Calculator
+   ========================================================================== */
+
+function renderGuideView() {
+  const defaultPlant = PLANTS[0];
+
+  appView.innerHTML = `
+    <header class="page-header">
+      <p class="editorial-kicker">採製工藝與煎煮實務</p>
+      <h1 class="section-title">傳統煎煮法與單味藥材參考水量試算</h1>
+      <p class="section-subtitle">
+        「藥雖對證，煎不得法，猶如無藥。」以下列出四種古典煎煮原則與即時水量換算工具，供學術與居家養生研究參考。
+      </p>
+    </header>
+
+    <section class="guide-grid">
+      <div>
+        <div class="method-cards">
+          ${PREPARATION_METHODS.map(
+            (m) => `
+            <article class="method-card">
+              <h3>${escapeHtml(m.name)}</h3>
+              <p class="specimen-meta-line" style="margin-bottom: 0.5rem;">${escapeHtml(m.duration)}</p>
+              <p style="margin-bottom: 0.65rem;"><strong>適用藥材：</strong>${escapeHtml(m.suitable)}</p>
+              <p>${escapeHtml(m.note)}</p>
+            </article>
+          `
+          ).join('')}
+        </div>
+      </div>
+
+      <aside class="calculator-panel" aria-labelledby="calc-heading">
+        <h3 id="calc-heading">煎煮用量與水量試算器</h3>
+        <p style="margin: 0 0 1.25rem; font-size: 0.875rem; color: var(--text-secondary);">
+          選擇典藏藥材與份數，自動換算乾品重量、浸泡水量與煎後得汁量。
+        </p>
+
+        <div class="form-field">
+          <label for="calc-plant-select">選擇藥用植物</label>
+          <select id="calc-plant-select">
+            ${PLANTS.map(
+              (p) => `
+              <option value="${escapeHtml(p.id)}" ${p.id === defaultPlant.id ? 'selected' : ''}>
+                ${escapeHtml(p.name)}（${escapeHtml(p.vietnameseName)}）— ${escapeHtml(p.decoctionType)}
+              </option>
+            `
+            ).join('')}
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="calc-servings-input">劑數 / 份數（1 至 6 份）</label>
+          <input type="number" id="calc-servings-input" min="1" max="6" value="1" />
+        </div>
+
+        <div class="form-field">
+          <label for="calc-mode-select">用途取向</label>
+          <select id="calc-mode-select">
+            <option value="standard">傳統煎湯（濃煎取汁）</option>
+            <option value="tea">日常代茶飲（清泡微溫）</option>
+          </select>
+        </div>
+
+        <div class="calc-result tabular-nums" id="calc-result-box"></div>
+      </aside>
+    </section>
+  `;
+
+  const plantSelect = document.getElementById('calc-plant-select');
+  const servingsInput = document.getElementById('calc-servings-input');
+  const modeSelect = document.getElementById('calc-mode-select');
+  const resultBox = document.getElementById('calc-result-box');
+
+  function updateCalculation() {
+    const selectedPlant = findPlant(plantSelect.value) || PLANTS[0];
+    let servings = parseInt(servingsInput.value, 10);
+    if (Number.isNaN(servings) || servings < 1) servings = 1;
+    if (servings > 6) servings = 6;
+
+    const isTea = modeSelect.value === 'tea';
+    const grams = Math.round(selectedPlant.baseDosageGrams * servings * (isTea ? 0.6 : 1));
+    const waterMl = Math.round(selectedPlant.waterRatioMl * servings * (isTea ? 1.2 : 1));
+    const yieldMl = Math.round(waterMl * (isTea ? 0.88 : 0.55));
+
+    resultBox.innerHTML = `
+      <div class="calc-row">
+        <span>選定標本</span>
+        <strong>${escapeHtml(selectedPlant.name)}（${escapeHtml(selectedPlant.decoctionType)}）</strong>
+      </div>
+      <div class="calc-row">
+        <span>建議乾品參考量</span>
+        <strong>${grams} 公克</strong>
+      </div>
+      <div class="calc-row">
+        <span>建議注入清水</span>
+        <strong>${waterMl} 毫升</strong>
+      </div>
+      <div class="calc-row">
+        <span>預期成湯／茶湯量</span>
+        <strong>約 ${yieldMl} 毫升</strong>
+      </div>
+      <div style="margin-top: 0.75rem; font-size: 0.8125rem; color: var(--text-muted); line-height: 1.6;">
+        注意：${escapeHtml(selectedPlant.safety)}
+      </div>
+    `;
+  }
+
+  plantSelect.addEventListener('change', updateCalculation);
+  servingsInput.addEventListener('input', updateCalculation);
+  modeSelect.addEventListener('change', updateCalculation);
+  updateCalculation();
+}
+
+/* ==========================================================================
+   Apothecary Drawer (localStorage Personal Study Collection)
+   ========================================================================== */
+
+function openDrawer() {
+  state.confirmClearDrawer = false;
+  renderDrawerContent();
+  drawerBackdropEl.hidden = false;
+  drawerEl.hidden = false;
+  closeApothecaryBtn.focus();
+}
+
+function closeDrawer() {
+  drawerBackdropEl.hidden = true;
+  drawerEl.hidden = true;
+  state.confirmClearDrawer = false;
+  openApothecaryBtn.focus();
+}
+
+function renderDrawerContent() {
+  const ids = Object.keys(state.savedMap);
+  if (ids.length === 0) {
+    drawerBodyEl.innerHTML = `
+      <div class="empty-state" style="padding: 2rem 1rem;">
+        <h3>藥匣目前為空</h3>
+        <p style="font-size: 0.875rem;">在植物圖譜或標本詳情頁點擊「收藏至藥匣」，即可儲存常查藥材並記錄研習筆記。</p>
+      </div>
+    `;
+    clearApothecaryBtn.textContent = '清空藥匣';
+    clearApothecaryBtn.disabled = true;
+    exportNotesBtn.disabled = true;
+    return;
+  }
+
+  clearApothecaryBtn.disabled = false;
+  exportNotesBtn.disabled = false;
+  clearApothecaryBtn.textContent = state.confirmClearDrawer ? '再次點擊確認清空' : '清空藥匣';
+
+  drawerBodyEl.innerHTML = ids
+    .map((id) => {
+      const plant = findPlant(id);
+      if (!plant) return '';
+      const entry = state.savedMap[id];
+      return `
+        <article class="saved-item">
+          <div class="saved-item-head">
+            <div>
+              <button type="button" class="card-link" data-drawer-open="${escapeHtml(plant.id)}" style="padding: 0; font-size: 1rem;">
+                ${escapeHtml(plant.name)}（${escapeHtml(plant.vietnameseName)}）
+              </button>
+              <div class="specimen-meta-line" style="margin: 0.15rem 0 0;">
+                <span>${escapeHtml(plant.nature)}</span>
+                <span aria-hidden="true">·</span>
+                <span>${escapeHtml(plant.decoctionType)}</span>
+              </div>
+            </div>
+            <button type="button" class="btn-text-danger" data-drawer-remove="${escapeHtml(plant.id)}" style="min-height: 32px; padding: 0.2rem 0.5rem;">
+              移除
+            </button>
+          </div>
+          <label for="note-${escapeHtml(plant.id)}" style="display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.3rem;">
+            研習札記（自動儲存於瀏覽器）
+          </label>
+          <textarea
+            id="note-${escapeHtml(plant.id)}"
+            class="saved-note-input"
+            data-drawer-note="${escapeHtml(plant.id)}"
+            placeholder="記錄辨識重點、產地心得或配伍筆記..."
+          >${escapeHtml(entry.note || '')}</textarea>
+        </article>
+      `;
+    })
+    .join('');
+
+  drawerBodyEl.querySelectorAll('[data-drawer-open]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-drawer-open');
+      closeDrawer();
+      if (id) navigateTo(`#/plant/${id}`);
+    });
+  });
+
+  drawerBodyEl.querySelectorAll('[data-drawer-remove]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-drawer-remove');
+      if (id) toggleSavePlant(id);
+    });
+  });
+
+  drawerBodyEl.querySelectorAll('[data-drawer-note]').forEach((textarea) => {
+    textarea.addEventListener('input', (event) => {
+      const id = textarea.getAttribute('data-drawer-note');
+      if (id && state.savedMap[id]) {
+        state.savedMap[id].note = event.target.value;
+        persistSavedToStorage();
+      }
+    });
+  });
+}
+
+function exportStudyMarkdown() {
+  const ids = Object.keys(state.savedMap);
+  if (ids.length === 0) return;
+
+  const lines = [
+    '# 傳統藥用植物誌 · 個人藥匣研習清單',
+    `匯出日期：${new Date().toISOString().slice(0, 10)}`,
+    ''
+  ];
+
+  ids.forEach((id, index) => {
+    const plant = findPlant(id);
+    if (!plant) return;
+    const note = state.savedMap[id].note ? state.savedMap[id].note.trim() : '（無札記）';
+    lines.push(`## ${index + 1}. ${plant.name}（${plant.vietnameseName}）`);
+    lines.push(`- 拉丁學名：*${plant.latin}*`);
+    lines.push(`- 科屬與部位：${plant.family} ／ ${plant.partDetail}`);
+    lines.push(`- 性味歸經：${plant.nature}（${plant.meridians}）`);
+    lines.push(`- 建議煎法：${plant.decoctionType}`);
+    lines.push(`- 個人札記：${note}`);
+    lines.push('');
+  });
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'medicinal-plants-notes.md';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ==========================================================================
+   Lightbox & Mobile Menu
+   ========================================================================== */
+
+function openLightbox(src, caption) {
+  lightboxImg.src = src;
+  lightboxImg.alt = caption;
+  lightboxCaption.textContent = caption;
+  lightboxModal.hidden = false;
+  closeLightboxBtn.focus();
+}
+
+function closeLightbox() {
+  lightboxModal.hidden = true;
+  lightboxImg.src = '';
+}
+
+function closeMobileMenu() {
+  if (mobileNavPanel && mobileMenuBtn) {
+    mobileNavPanel.hidden = true;
+    mobileMenuBtn.setAttribute('aria-expanded', 'false');
+  }
+}
+
+/* ==========================================================================
+   Main Render & Boot
+   ========================================================================== */
+
+function renderCurrentView(scrollToTop = true) {
+  updateActiveNavLinks();
+  updateSavedCountBadge();
+
+  if (state.route === 'detail') {
+    renderDetailView(state.plantId);
+  } else if (state.route === 'origins') {
+    renderOriginsView();
+  } else if (state.route === 'archive') {
+    renderArchiveView();
+  } else if (state.route === 'guide') {
+    renderGuideView();
+  } else {
+    renderCatalogView();
+  }
+
+  if (scrollToTop) {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+}
+
+function initApp() {
+  parseHashRoute();
+  renderCurrentView(false);
+
+  window.addEventListener('hashchange', () => {
+    parseHashRoute();
+    renderCurrentView(true);
+  });
+
+  openApothecaryBtn.addEventListener('click', openDrawer);
+  closeApothecaryBtn.addEventListener('click', closeDrawer);
+  drawerBackdropEl.addEventListener('click', closeDrawer);
+
+  exportNotesBtn.addEventListener('click', exportStudyMarkdown);
+  clearApothecaryBtn.addEventListener('click', () => {
+    if (!state.confirmClearDrawer) {
+      state.confirmClearDrawer = true;
+      clearApothecaryBtn.textContent = '再次點擊確認清空';
+      return;
+    }
+    state.savedMap = {};
+    state.confirmClearDrawer = false;
+    persistSavedToStorage();
+    updateSavedCountBadge();
+    renderDrawerContent();
+    renderCurrentView(false);
+  });
+
+  mobileMenuBtn.addEventListener('click', () => {
+    const isHidden = mobileNavPanel.hidden;
+    mobileNavPanel.hidden = !isHidden;
+    mobileMenuBtn.setAttribute('aria-expanded', String(isHidden));
+  });
+
+  document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+    link.addEventListener('click', closeMobileMenu);
+  });
+
+  closeLightboxBtn.addEventListener('click', closeLightbox);
+  lightboxModal.querySelector('.lightbox-backdrop').addEventListener('click', closeLightbox);
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      if (!lightboxModal.hidden) closeLightbox();
+      if (!drawerEl.hidden) closeDrawer();
+      closeMobileMenu();
+    }
+  });
+}
+
+initApp();

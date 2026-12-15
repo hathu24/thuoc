@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="甘草 Glycyrrhiza uralensis 植物標本圖譜">
+  <defs>
+    <radialGradient id="paper-licorice" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#FAF7F0"/>
+      <stop offset="100%" stop-color="#ECE4D5"/>
+    </radialGradient>
+    <linearGradient id="root-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B08448"/>
+      <stop offset="50%" stop-color="#8C6231"/>
+      <stop offset="100%" stop-color="#6B4720"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#paper-licorice)"/>
+  <rect x="28" y="28" width="744" height="544" fill="none" stroke="#D5CCBC" stroke-width="1"/>
+  <rect x="34" y="34" width="732" height="532" fill="none" stroke="#E5DEC9" stroke-width="0.75"/>
+
+  <!-- Woody taproot & rootlets -->
+  <g stroke="#4E3416" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M240 430 C252 385, 255 340, 248 290 C244 260, 260 225, 266 195 C270 225, 282 260, 276 298 C268 350, 268 395, 258 448 C252 475, 242 505, 232 525 C228 505, 234 468, 240 430 Z" fill="url(#root-grad)"/>
+    <!-- Cross-section slice showing yellow interior -->
+    <ellipse cx="182" cy="442" rx="34" ry="26" fill="#E6C36B" stroke="#6B4720" stroke-width="2.5"/>
+    <ellipse cx="182" cy="442" rx="25" ry="18" fill="none" stroke="#B68B3A" stroke-width="1" stroke-dasharray="3 2"/>
+    <line x1="182" y1="418" x2="182" y2="466" stroke="#B68B3A" stroke-width="0.8"/>
+    <line x1="150" y1="442" x2="214" y2="442" stroke="#B68B3A" stroke-width="0.8"/>
+    <line x1="160" y1="426" x2="204" y2="458" stroke="#B68B3A" stroke-width="0.7"/>
+    <line x1="204" y1="426" x2="160" y2="458" stroke="#B68B3A" stroke-width="0.7"/>
+    <!-- Fibrous rootlets -->
+    <path d="M248 330 C222 342, 200 356, 178 378" fill="none" stroke="#6B4720" stroke-width="1.5"/>
+    <path d="M271 360 C298 378, 322 402, 344 432" fill="none" stroke="#6B4720" stroke-width="1.4"/>
+    <path d="M262 418 C286 436, 304 462, 316 492" fill="none" stroke="#6B4720" stroke-width="1.1"/>
+    <!-- Root bark striation -->
+    <path d="M258 238 C260 282, 258 330, 250 388" fill="none" stroke="#533717" stroke-width="0.9" opacity="0.65"/>
+    <path d="M266 268 C268 310, 263 352, 256 410" fill="none" stroke="#533717" stroke-width="0.8" opacity="0.55"/>
+  </g>
+
+  <!-- Pinnate compound stem & leaves -->
+  <g stroke="#2B4229" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M460 510 C455 410, 448 310, 466 190 C474 140, 488 102, 504 72" fill="none" stroke="#4D6644" stroke-width="3.2"/>
+    <!-- Lower left branch -->
+    <path d="M454 388 C395 360, 355 322, 318 280" fill="none" stroke="#4D6644" stroke-width="2"/>
+    <!-- Leaflets along left branch -->
+    <g fill="#5C7E4F">
+      <ellipse cx="412" cy="358" rx="18" ry="10" transform="rotate(-48 412 358)"/>
+      <ellipse cx="426" cy="382" rx="18" ry="10" transform="rotate(24 426 382)"/>
+      <ellipse cx="380" cy="332" rx="17" ry="9.5" transform="rotate(-45 380 332)"/>
+      <ellipse cx="394" cy="356" rx="17" ry="9.5" transform="rotate(26 394 356)"/>
+      <ellipse cx="348" cy="306" rx="16" ry="9" transform="rotate(-42 348 306)"/>
+      <ellipse cx="362" cy="328" rx="16" ry="9" transform="rotate(28 362 328)"/>
+      <ellipse cx="312" cy="274" rx="18" ry="9.5" transform="rotate(-40 312 274)"/>
+    </g>
+
+    <!-- Upper right pinnate compound leaf -->
+    <path d="M458 292 C522 260, 578 228, 636 186" fill="none" stroke="#4D6644" stroke-width="2"/>
+    <g fill="#6B8E5B">
+      <ellipse cx="496" cy="256" rx="20" ry="10.5" transform="rotate(-55 496 256)"/>
+      <ellipse cx="512" cy="284" rx="20" ry="10.5" transform="rotate(20 512 284)"/>
+      <ellipse cx="534" cy="232" rx="19" ry="10" transform="rotate(-52 534 232)"/>
+      <ellipse cx="552" cy="260" rx="19" ry="10" transform="rotate(22 552 260)"/>
+      <ellipse cx="572" cy="210" rx="18" ry="9.5" transform="rotate(-48 572 210)"/>
+      <ellipse cx="590" cy="236" rx="18" ry="9.5" transform="rotate(24 590 236)"/>
+      <ellipse cx="610" cy="192" rx="16" ry="9" transform="rotate(-42 610 192)"/>
+      <ellipse cx="648" cy="178" rx="20" ry="10" transform="rotate(-28 648 178)"/>
+    </g>
+
+    <!-- Papilionaceous pale lavender blossom spike -->
+    <path d="M466 196 C432 162, 412 128, 396 86" fill="none" stroke="#4D6644" stroke-width="1.8"/>
+    <g fill="#B69EC9" stroke="#533D66" stroke-width="1">
+      <path d="M428 158 C416 146, 408 152, 416 164 C422 170, 434 166, 428 158 Z"/>
+      <path d="M442 152 C452 140, 444 132, 434 142 C428 148, 436 158, 442 152 Z"/>
+      <path d="M414 134 C402 122, 394 128, 402 140 C408 146, 420 142, 414 134 Z"/>
+      <path d="M428 128 C438 116, 430 108, 420 118 C414 124, 422 134, 428 128 Z"/>
+      <path d="M402 108 C392 98, 386 104, 394 114 C400 119, 408 115, 402 108 Z"/>
+      <path d="M396 86 C392 74, 404 72, 406 84 C407 90, 398 92, 396 86 Z"/>
+    </g>
+  </g>
+
+  <!-- Museum scale bar -->
+  <g transform="translate(560, 520)" stroke="#57534E" stroke-width="1">
+    <line x1="0" y1="0" x2="150" y2="0"/>
+    <line x1="0" y1="-5" x2="0" y2="5"/>
+    <line x1="50" y1="-4" x2="50" y2="4"/>
+    <line x1="100" y1="-4" x2="100" y2="4"/>
+    <line x1="150" y1="-5" x2="150" y2="5"/>
+    <text x="0" y="18" font-family="Georgia, serif" font-size="11" fill="#57534E" stroke="none">Scale 1 : 2 cm</text>
+  </g>
+  <text x="58" y="68" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#57534E">Herbarium Plate VII · Glycyrrhiza uralensis Fisch.</text>
+</svg>

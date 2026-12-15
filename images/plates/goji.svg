@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="枸杞 Lycium barbarum 植物標本圖譜">
+  <defs>
+    <radialGradient id="paper-goji" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#FAF7F0"/>
+      <stop offset="100%" stop-color="#EBE3D5"/>
+    </radialGradient>
+    <radialGradient id="berry-grad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#E54D2E"/>
+      <stop offset="65%" stop-color="#B92B19"/>
+      <stop offset="100%" stop-color="#7D190C"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#paper-goji)"/>
+  <rect x="28" y="28" width="744" height="544" fill="none" stroke="#D5CCBC" stroke-width="1"/>
+  <rect x="34" y="34" width="732" height="532" fill="none" stroke="#E5DEC9" stroke-width="0.75"/>
+
+  <!-- Arching woody branch -->
+  <path d="M128 492 C210 382, 320 264, 488 186 C562 152, 628 134, 686 128" fill="none" stroke="#6E5A46" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M276 322 C310 356, 368 388, 462 396" fill="none" stroke="#6E5A46" stroke-width="3" stroke-linecap="round"/>
+  <path d="M378 242 C398 182, 424 134, 468 92" fill="none" stroke="#6E5A46" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Lanceolate green leaves -->
+  <g fill="#537846" stroke="#2D4325" stroke-width="1.2">
+    <path d="M222 374 C194 342, 186 300, 206 266 C228 296, 234 338, 222 374 Z"/>
+    <path d="M232 372 C264 358, 294 366, 314 390 C284 402, 252 394, 232 372 Z"/>
+    <path d="M332 278 C306 244, 304 202, 326 172 C346 204, 350 246, 332 278 Z"/>
+    <path d="M432 212 C448 176, 476 150, 512 138 C498 174, 468 202, 432 212 Z"/>
+    <path d="M518 172 C552 162, 588 172, 616 194 C584 206, 548 198, 518 172 Z"/>
+    <path d="M582 146 C604 114, 636 94, 672 90 C656 124, 622 146, 582 146 Z"/>
+    <path d="M364 366 C392 336, 430 326, 468 336 C440 364, 400 374, 364 366 Z"/>
+    <path d="M412 390 C442 414, 478 424, 516 416 C488 388, 448 378, 412 390 Z"/>
+  </g>
+
+  <!-- Hanging vermilion goji berries -->
+  <g stroke="#5A150C" stroke-width="1">
+    <path d="M294 316 C292 336, 286 352, 280 364" fill="none" stroke="#537846" stroke-width="1.4"/>
+    <ellipse cx="276" cy="382" rx="11" ry="18" transform="rotate(12 276 382)" fill="url(#berry-grad)"/>
+    <path d="M274 364 L278 368 L283 365" fill="#46683B" stroke="#2D4325"/>
+
+    <path d="M360 256 C364 278, 362 296, 356 312" fill="none" stroke="#537846" stroke-width="1.4"/>
+    <ellipse cx="352" cy="332" rx="12" ry="20" transform="rotate(8 352 332)" fill="url(#berry-grad)"/>
+    <path d="M349 312 L354 316 L359 313" fill="#46683B" stroke="#2D4325"/>
+
+    <path d="M474 192 C486 216, 492 238, 488 260" fill="none" stroke="#537846" stroke-width="1.4"/>
+    <ellipse cx="486" cy="280" rx="13" ry="21" transform="rotate(-5 486 280)" fill="url(#berry-grad)"/>
+    <ellipse cx="516" cy="252" rx="11.5" ry="19" transform="rotate(-14 516 252)" fill="url(#berry-grad)"/>
+    <path d="M482 260 L488 264 L493 260" fill="#46683B" stroke="#2D4325"/>
+
+    <path d="M558 158 C570 184, 574 206, 568 228" fill="none" stroke="#537846" stroke-width="1.4"/>
+    <ellipse cx="566" cy="248" rx="12" ry="19" transform="rotate(6 566 248)" fill="url(#berry-grad)"/>
+
+    <!-- Loose harvested dried berries study -->
+    <ellipse cx="220" cy="486" rx="10" ry="16" transform="rotate(55 220 486)" fill="url(#berry-grad)"/>
+    <ellipse cx="256" cy="502" rx="9.5" ry="15" transform="rotate(-24 256 502)" fill="url(#berry-grad)"/>
+    <ellipse cx="288" cy="482" rx="10" ry="16" transform="rotate(72 288 482)" fill="url(#berry-grad)"/>
+  </g>
+
+  <!-- Pale violet flower study -->
+  <g transform="translate(454, 102)">
+    <circle cx="0" cy="0" r="6" fill="#E3B94B"/>
+    <path d="M0 -6 C-8 -22, 8 -22, 0 -6 Z" fill="#A986C4" stroke="#583E70"/>
+    <path d="M6 0 C22 -8, 22 8, 6 0 Z" fill="#A986C4" stroke="#583E70"/>
+    <path d="M0 6 C8 22, -8 22, 0 6 Z" fill="#A986C4" stroke="#583E70"/>
+    <path d="M-6 0 C-22 8, -22 -8, -6 0 Z" fill="#A986C4" stroke="#583E70"/>
+  </g>
+
+  <g transform="translate(560, 520)" stroke="#57534E" stroke-width="1">
+    <line x1="0" y1="0" x2="150" y2="0"/>
+    <line x1="0" y1="-5" x2="0" y2="5"/>
+    <line x1="150" y1="-5" x2="150" y2="5"/>
+    <text x="0" y="18" font-family="Georgia, serif" font-size="11" fill="#57534E" stroke="none">Scale 1 : 1.5 cm</text>
+  </g>
+  <text x="58" y="68" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#57534E">Herbarium Plate VIII · Lycium barbarum L.</text>
+</svg>

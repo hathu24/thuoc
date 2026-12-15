@@ -1,0 +1,6 @@
+{
+  "name": "傳統藥用植物誌 · Thế giới cây thuốc truyền thống",
+  "description": "以純 HTML、CSS 與 JavaScript 建構的傳統藥用植物典藏與單頁式圖鑑應用，收錄東亞與東南亞經典本草標本、產地分布、性味歸經與煎煮配伍指南。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

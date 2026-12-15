@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>傳統藥用植物誌 · Thế giới cây thuốc truyền thống</title>
+    <meta
+      name="description"
+      content="以純 HTML、CSS 與 JavaScript 建構的傳統藥用植物典藏與單頁式圖鑑應用，收錄東亞與東南亞經典本草標本、產地分布、性味歸經與煎煮配伍指南。"
+    />
+    <meta property="og:title" content="傳統藥用植物誌 · Thế giới cây thuốc truyền thống" />
+    <meta
+      property="og:description"
+      content="收錄東亞與東南亞經典傳統藥用植物標本、植物學形態、性味歸經與古籍典藏的線上本草圖鑑。"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#app-view">跳至主要內容</a>
+
+    <!-- 頂部導覽列：嚴格三區單行結構 -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#/" class="brand-mark" data-nav="catalog">本草圖鑑</a>
+
+        <nav class="primary-nav" aria-label="主導覽">
+          <a href="#/" class="nav-link is-active" data-nav="catalog">植物圖譜</a>
+          <a href="#/origins" class="nav-link" data-nav="origins">性味產地</a>
+          <a href="#/archive" class="nav-link" data-nav="archive">古籍典藏</a>
+          <a href="#/guide" class="nav-link" data-nav="guide">煎煮配伍</a>
+        </nav>
+
+        <div class="header-action">
+          <button
+            type="button"
+            id="open-apothecary-btn"
+            class="btn-primary"
+            aria-haspopup="dialog"
+            aria-controls="apothecary-drawer"
+          >
+            我的藥匣 (<span id="saved-count" class="tabular-nums">0</span>)
+          </button>
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="mobile-menu-btn"
+            aria-expanded="false"
+            aria-controls="mobile-nav-panel"
+            aria-label="開啟導覽選單"
+          >
+            選單
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-nav-panel" class="mobile-nav-panel" hidden aria-label="行動版主導覽">
+        <a href="#/" class="mobile-nav-link" data-nav="catalog">植物圖譜</a>
+        <a href="#/origins" class="mobile-nav-link" data-nav="origins">性味產地</a>
+        <a href="#/archive" class="mobile-nav-link" data-nav="archive">古籍典藏</a>
+        <a href="#/guide" class="mobile-nav-link" data-nav="guide">煎煮配伍</a>
+      </nav>
+    </header>
+
+    <!-- 單頁應用主要內容掛載點 -->
+    <main id="app-view" class="app-view" tabindex="-1"></main>
+
+    <!-- 頁尾 -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <p class="footer-title">傳統藥用植物誌 · Thế giới cây thuốc truyền thống</p>
+          <p class="footer-note">
+            本圖鑑彙整《神農本草經》、《本草綱目》與越南醫祖慧靜《南藥神效》文獻記載，僅作植物學與傳統醫藥文化學術研習之用，實際用藥請諮詢專業中醫師或藥師。
+          </p>
+        </div>
+        <div class="footer-links">
+          <a href="#/">植物圖譜</a>
+          <a href="#/origins">性味產地</a>
+          <a href="#/archive">古籍典藏</a>
+          <a href="#/guide">煎煮配伍</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- 我的藥匣側邊抽屜 -->
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+    <aside
+      id="apothecary-drawer"
+      class="apothecary-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawer-title"
+      hidden
+    >
+      <div class="drawer-header">
+        <div>
+          <p class="drawer-kicker">個人典藏札記</p>
+          <h2 id="drawer-title" class="drawer-title">我的藥匣</h2>
+        </div>
+        <button type="button" id="close-apothecary-btn" class="btn-ghost" aria-label="關閉我的藥匣">
+          關閉
+        </button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+      <div class="drawer-footer">
+        <button type="button" id="export-notes-btn" class="btn-secondary">匯出研習清單</button>
+        <button type="button" id="clear-apothecary-btn" class="btn-text-danger">清空藥匣</button>
+      </div>
+    </aside>
+
+    <!-- 標本影像放大檢視燈箱 -->
+    <div
+      id="lightbox-modal"
+      class="lightbox-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lightbox-caption"
+      hidden
+    >
+      <div class="lightbox-backdrop"></div>
+      <div class="lightbox-dialog">
+        <div class="lightbox-bar">
+          <span id="lightbox-caption" class="lightbox-caption"></span>
+          <button type="button" id="close-lightbox-btn" class="btn-ghost" aria-label="關閉影像檢視">
+            關閉
+          </button>
+        </div>
+        <figure class="lightbox-figure">
+          <img id="lightbox-img" src="" alt="" referrerpolicy="no-referrer" />
+        </figure>
+      </div>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

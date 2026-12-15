@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="生薑 Zingiber officinale Gừng 植物標本圖譜">
+  <defs>
+    <radialGradient id="paper-ginger" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#FAF7F0"/>
+      <stop offset="100%" stop-color="#EAE2D3"/>
+    </radialGradient>
+    <linearGradient id="rhizome-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DEC07C"/>
+      <stop offset="65%" stop-color="#C29A4E"/>
+      <stop offset="100%" stop-color="#9A7432"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#paper-ginger)"/>
+  <rect x="28" y="28" width="744" height="544" fill="none" stroke="#D5CCBC" stroke-width="1"/>
+  <rect x="34" y="34" width="732" height="532" fill="none" stroke="#E5DEC9" stroke-width="0.75"/>
+
+  <!-- Tall leafy stem -->
+  <path d="M236 404 C232 308, 240 202, 266 96" fill="none" stroke="#537641" stroke-width="4.5" stroke-linecap="round"/>
+  <g fill="#4E743D" stroke="#263D1C" stroke-width="1.3">
+    <path d="M234 316 C172 288, 126 244, 102 184 C156 206, 204 252, 234 316 Z"/>
+    <path d="M238 262 C304 242, 362 204, 404 148 C346 164, 286 204, 238 262 Z"/>
+    <path d="M248 202 C188 176, 148 134, 128 80 C178 104, 222 146, 248 202 Z"/>
+    <path d="M258 144 C318 124, 372 90, 410 48 C356 64, 298 98, 258 144 Z"/>
+  </g>
+
+  <!-- Branched palmate ginger rhizome -->
+  <g stroke="#5D4219" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M204 410 C236 392, 286 388, 326 408 C356 422, 396 392, 428 408 C452 420, 456 452, 424 468 C394 484, 356 462, 326 476 C296 490, 260 478, 228 468 C196 458, 182 424, 204 410 Z" fill="url(#rhizome-grad)"/>
+    <!-- Secondary knob -->
+    <path d="M326 408 C346 376, 378 354, 406 364 C422 370, 422 394, 404 406" fill="url(#rhizome-grad)"/>
+    <!-- Third lower knob -->
+    <path d="M294 472 C312 498, 342 512, 368 498 C382 490, 376 470, 356 466" fill="url(#rhizome-grad)"/>
+    <!-- Ringed scale-leaf nodes -->
+    <path d="M242 396 C248 422, 244 448, 236 468" fill="none" stroke="#6E4E1E" stroke-width="1.2"/>
+    <path d="M286 393 C292 420, 288 450, 280 474" fill="none" stroke="#6E4E1E" stroke-width="1.2"/>
+    <path d="M352 414 C358 434, 356 454, 350 472" fill="none" stroke="#6E4E1E" stroke-width="1.2"/>
+  </g>
+
+  <!-- Fresh cut slice showing bright yellow interior -->
+  <g transform="translate(546, 444)">
+    <ellipse cx="0" cy="0" rx="52" ry="38" transform="rotate(-14)" fill="#EED268" stroke="#6E4E1E" stroke-width="2.2"/>
+    <ellipse cx="0" cy="0" rx="38" ry="27" transform="rotate(-14)" fill="none" stroke="#C59F3A" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <circle cx="-12" cy="-6" r="2" fill="#B58D2D"/>
+    <circle cx="14" cy="8" r="2" fill="#B58D2D"/>
+    <circle cx="6" cy="-12" r="1.5" fill="#B58D2D"/>
+  </g>
+
+  <g transform="translate(560, 520)" stroke="#57534E" stroke-width="1">
+    <line x1="0" y1="0" x2="150" y2="0"/>
+    <line x1="0" y1="-5" x2="0" y2="5"/>
+    <line x1="150" y1="-5" x2="150" y2="5"/>
+    <text x="0" y="18" font-family="Georgia, serif" font-size="11" fill="#57534E" stroke="none">Scale 1 : 1.5 cm</text>
+  </g>
+  <text x="58" y="68" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#57534E">Herbarium Plate XII · Zingiber officinale Roscoe (Gừng)</text>
+</svg>

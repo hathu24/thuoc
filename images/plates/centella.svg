@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="積雪草 Centella asiatica Rau má 植物標本圖譜">
+  <defs>
+    <radialGradient id="paper-centella" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#FAF7F0"/>
+      <stop offset="100%" stop-color="#EAE3D4"/>
+    </radialGradient>
+    <radialGradient id="leaf-centella" cx="45%" cy="55%" r="60%">
+      <stop offset="0%" stop-color="#6B9857"/>
+      <stop offset="100%" stop-color="#416834"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#paper-centella)"/>
+  <rect x="28" y="28" width="744" height="544" fill="none" stroke="#D5CCBC" stroke-width="1"/>
+  <rect x="34" y="34" width="732" height="532" fill="none" stroke="#E5DEC9" stroke-width="0.75"/>
+
+  <!-- Creeping stolon & fine nodal roots -->
+  <path d="M96 424 C210 416, 336 432, 472 414 C562 402, 636 416, 704 426" fill="none" stroke="#7A8B5E" stroke-width="3.2" stroke-linecap="round"/>
+  <g stroke="#8A765C" stroke-width="1.1" fill="none">
+    <path d="M226 420 C218 446, 210 472, 202 496"/>
+    <path d="M226 420 C232 450, 240 476, 248 504"/>
+    <path d="M402 422 C394 452, 388 476, 382 504"/>
+    <path d="M402 422 C412 448, 418 476, 428 498"/>
+    <path d="M584 409 C578 438, 574 464, 570 490"/>
+    <path d="M584 409 C594 438, 602 464, 610 486"/>
+  </g>
+
+  <!-- Slender petioles -->
+  <g stroke="#5D7D47" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M226 420 C212 342, 192 276, 178 214"/>
+    <path d="M226 420 C244 352, 268 302, 294 252"/>
+    <path d="M402 422 C382 326, 366 238, 368 158"/>
+    <path d="M402 422 C424 334, 456 266, 486 212"/>
+    <path d="M584 409 C570 330, 566 268, 576 206"/>
+    <path d="M584 409 C612 346, 638 298, 662 258"/>
+  </g>
+
+  <!-- Characteristic reniform / kidney-shaped scalloped leaves -->
+  <!-- Leaf 1 -->
+  <g transform="translate(178, 210) rotate(-14)">
+    <path d="M0 16 C-34 26, -64 -2, -56 -36 C-48 -68, 0 -76, 0 -76 C0 -76, 48 -68, 56 -36 C64 -2, 34 26, 0 16 Z" fill="url(#leaf-centella)" stroke="#294221" stroke-width="1.5"/>
+    <path d="M0 14 L-32 -36 M0 14 L-12 -52 M0 14 L12 -52 M0 14 L32 -36" stroke="#8EB67B" stroke-width="1" opacity="0.7"/>
+  </g>
+  <!-- Leaf 2 -->
+  <g transform="translate(294, 250) rotate(18)">
+    <path d="M0 14 C-28 22, -52 -2, -46 -30 C-40 -58, 0 -64, 0 -64 C0 -64, 40 -58, 46 -30 C52 -2, 28 22, 0 14 Z" fill="url(#leaf-centella)" stroke="#294221" stroke-width="1.5"/>
+    <path d="M0 12 L-26 -30 M0 12 L0 -46 M0 12 L26 -30" stroke="#8EB67B" stroke-width="1" opacity="0.7"/>
+  </g>
+  <!-- Leaf 3 (large central specimen) -->
+  <g transform="translate(368, 152) rotate(-4)">
+    <path d="M0 18 C-44 30, -82 -4, -72 -46 C-62 -86, 0 -96, 0 -96 C0 -96, 62 -86, 72 -46 C82 -4, 44 30, 0 18 Z" fill="url(#leaf-centella)" stroke="#294221" stroke-width="1.6"/>
+    <path d="M0 16 L-44 -40 M0 16 L-20 -68 M0 16 L0 -76 M0 16 L20 -68 M0 16 L44 -40" stroke="#99C285" stroke-width="1.1" opacity="0.75"/>
+  </g>
+  <!-- Leaf 4 -->
+  <g transform="translate(486, 208) rotate(20)">
+    <path d="M0 15 C-32 24, -60 -2, -52 -34 C-44 -64, 0 -72, 0 -72 C0 -72, 44 -64, 52 -34 C60 -2, 32 24, 0 15 Z" fill="url(#leaf-centella)" stroke="#294221" stroke-width="1.5"/>
+    <path d="M0 13 L-30 -32 M0 13 L0 -50 M0 13 L30 -32" stroke="#8EB67B" stroke-width="1" opacity="0.7"/>
+  </g>
+  <!-- Leaf 5 -->
+  <g transform="translate(576, 204) rotate(6)">
+    <path d="M0 14 C-30 22, -56 -2, -48 -32 C-40 -60, 0 -66, 0 -66 C0 -66, 40 -60, 48 -32 C56 -2, 30 22, 0 14 Z" fill="url(#leaf-centella)" stroke="#294221" stroke-width="1.5"/>
+    <path d="M0 12 L-28 -30 M0 12 L0 -48 M0 12 L28 -30" stroke="#8EB67B" stroke-width="1" opacity="0.7"/>
+  </g>
+  <!-- Leaf 6 -->
+  <g transform="translate(662, 256) rotate(26)">
+    <path d="M0 12 C-24 18, -44 -2, -38 -26 C-32 -48, 0 -54, 0 -54 C0 -54, 32 -48, 38 -26 C44 -2, 24 18, 0 12 Z" fill="url(#leaf-centella)" stroke="#294221" stroke-width="1.4"/>
+    <path d="M0 10 L-22 -24 M0 10 L0 -38 M0 10 L22 -24" stroke="#8EB67B" stroke-width="0.9" opacity="0.7"/>
+  </g>
+
+  <g transform="translate(560, 520)" stroke="#57534E" stroke-width="1">
+    <line x1="0" y1="0" x2="150" y2="0"/>
+    <line x1="0" y1="-5" x2="0" y2="5"/>
+    <line x1="150" y1="-5" x2="150" y2="5"/>
+    <text x="0" y="18" font-family="Georgia, serif" font-size="11" fill="#57534E" stroke="none">Scale 1 : 1 cm</text>
+  </g>
+  <text x="58" y="68" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#57534E">Herbarium Plate IX · Centella asiatica (L.) Urb. (Rau má)</text>
+</svg>

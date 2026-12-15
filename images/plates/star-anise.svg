@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="八角茴香 Illicium verum Đại hồi 植物標本圖譜">
+  <defs>
+    <radialGradient id="paper-anise" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#FAF7F0"/>
+      <stop offset="100%" stop-color="#EAE2D3"/>
+    </radialGradient>
+    <linearGradient id="pod-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9E522B"/>
+      <stop offset="60%" stop-color="#6F3418"/>
+      <stop offset="100%" stop-color="#4A210D"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#paper-anise)"/>
+  <rect x="28" y="28" width="744" height="544" fill="none" stroke="#D5CCBC" stroke-width="1"/>
+  <rect x="34" y="34" width="732" height="532" fill="none" stroke="#E5DEC9" stroke-width="0.75"/>
+
+  <!-- Glossy evergreen leaves on branch -->
+  <path d="M120 426 C210 356, 304 282, 412 184" fill="none" stroke="#5A4634" stroke-width="3.5" stroke-linecap="round"/>
+  <g fill="#456B3D" stroke="#243D1F" stroke-width="1.4">
+    <path d="M196 364 C166 312, 166 254, 198 208 C228 256, 228 314, 196 364 Z"/>
+    <path d="M254 322 C288 302, 336 306, 378 332 C342 360, 294 358, 254 322 Z"/>
+    <path d="M312 272 C284 220, 286 164, 322 118 C350 166, 348 224, 312 272 Z"/>
+    <path d="M366 226 C408 204, 458 208, 502 236 C462 264, 412 260, 366 226 Z"/>
+    <path d="M408 186 C422 138, 456 102, 504 86 C492 136, 456 172, 408 186 Z"/>
+  </g>
+  <!-- Midribs on leaves -->
+  <g stroke="#7CA36E" stroke-width="1" opacity="0.8">
+    <line x1="196" y1="360" x2="198" y2="216"/>
+    <line x1="258" y1="322" x2="370" y2="332"/>
+    <line x1="312" y1="268" x2="322" y2="126"/>
+    <line x1="370" y1="226" x2="494" y2="236"/>
+    <line x1="410" y1="184" x2="498" y2="92"/>
+  </g>
+
+  <!-- Large detailed 8-pointed star anise fruit -->
+  <g transform="translate(528, 376)" stroke="#3B1A0B" stroke-width="1.5">
+    <g id="anise-ray">
+      <path d="M0 -18 C16 -38, 20 -78, 6 -104 C-6 -80, -14 -42, 0 -18 Z" fill="url(#pod-grad)"/>
+      <ellipse cx="0" cy="-58" rx="6" ry="12" fill="#C98A4B" stroke="#4A210D" stroke-width="1"/>
+      <ellipse cx="0" cy="-58" rx="3.5" ry="7.5" fill="#7D421B" stroke="none"/>
+    </g>
+    <use href="#anise-ray" transform="rotate(45)"/>
+    <use href="#anise-ray" transform="rotate(90)"/>
+    <use href="#anise-ray" transform="rotate(135)"/>
+    <use href="#anise-ray" transform="rotate(180)"/>
+    <use href="#anise-ray" transform="rotate(225)"/>
+    <use href="#anise-ray" transform="rotate(270)"/>
+    <use href="#anise-ray" transform="rotate(315)"/>
+    <circle cx="0" cy="0" r="16" fill="#5A2811"/>
+    <circle cx="0" cy="0" r="6" fill="#3B1A0B"/>
+  </g>
+
+  <!-- Secondary smaller star anise & loose glossy seeds -->
+  <g transform="translate(332, 444) scale(0.56) rotate(22)" stroke="#3B1A0B" stroke-width="1.8">
+    <use href="#anise-ray"/>
+    <use href="#anise-ray" transform="rotate(45)"/>
+    <use href="#anise-ray" transform="rotate(90)"/>
+    <use href="#anise-ray" transform="rotate(135)"/>
+    <use href="#anise-ray" transform="rotate(180)"/>
+    <use href="#anise-ray" transform="rotate(225)"/>
+    <use href="#anise-ray" transform="rotate(270)"/>
+    <use href="#anise-ray" transform="rotate(315)"/>
+    <circle cx="0" cy="0" r="16" fill="#5A2811"/>
+  </g>
+
+  <g fill="#7A3E18" stroke="#3B1A0B" stroke-width="1.2">
+    <ellipse cx="216" cy="482" rx="12" ry="8" transform="rotate(-18 216 482)"/>
+    <ellipse cx="250" cy="496" rx="12" ry="8" transform="rotate(24 250 496)"/>
+  </g>
+
+  <g transform="translate(560, 520)" stroke="#57534E" stroke-width="1">
+    <line x1="0" y1="0" x2="150" y2="0"/>
+    <line x1="0" y1="-5" x2="0" y2="5"/>
+    <line x1="150" y1="-5" x2="150" y2="5"/>
+    <text x="0" y="18" font-family="Georgia, serif" font-size="11" fill="#57534E" stroke="none">Scale 1 : 1 cm</text>
+  </g>
+  <text x="58" y="68" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#57534E">Herbarium Plate X · Illicium verum Hook. f. (Đại hồi)</text>
+</svg>
