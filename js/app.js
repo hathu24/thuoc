@@ -3,10 +3,12 @@ import {
   PLANTS,
   ORIGINS,
   CLASSICS,
-  PREPARATION_METHODS
+  PREPARATION_METHODS,
+  CLASSICAL_PASSAGES
 } from './plants-data.js';
 
 const STORAGE_KEY = 'traditional_herbs_apothecary_v1';
+const ARCHIVE_NOTES_KEY = 'traditional_herbs_archive_notes_v1';
 
 const state = {
   route: 'catalog',
@@ -18,6 +20,11 @@ const state = {
   compareA: 'ginseng',
   compareB: 'astragalus',
   compareNextSlot: 'B',
+  archiveSearchQuery: '',
+  archiveBookFilter: 'all',
+  archiveTagFilter: 'all',
+  archiveEditingId: null,
+  archiveNotesMap: loadArchiveNotesFromStorage(),
   savedMap: loadSavedFromStorage(),
   confirmClearDrawer: false
 };
@@ -68,6 +75,51 @@ function persistSavedToStorage() {
   } catch {
     // Storage unavailable in restricted browser context
   }
+}
+
+function loadArchiveNotesFromStorage() {
+  try {
+    const raw = localStorage.getItem(ARCHIVE_NOTES_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function persistArchiveNotesToStorage() {
+  try {
+    localStorage.setItem(ARCHIVE_NOTES_KEY, JSON.stringify(state.archiveNotesMap));
+  } catch {
+    // Storage unavailable in restricted browser context
+  }
+}
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function highlightText(rawText, rawQuery) {
+  const text = String(rawText == null ? '' : rawText);
+  const terms = String(rawQuery || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (terms.length === 0) return escapeHtml(text);
+
+  const uniqueTerms = Array.from(new Set(terms)).sort((a, b) => b.length - a.length);
+  const pattern = new RegExp(`(${uniqueTerms.map(escapeRegExp).join('|')})`, 'gi');
+  const parts = text.split(pattern);
+
+  return parts
+    .map((part, index) => {
+      if (index % 2 === 1) {
+        return `<mark class="text-highlight">${escapeHtml(part)}</mark>`;
+      }
+      return escapeHtml(part);
+    })
+    .join('');
 }
 
 function getSavedCount() {
@@ -1147,20 +1199,146 @@ function renderOriginsView() {
 }
 
 /* ==========================================================================
-   View 4: Classical Texts Archive
+   View 4: Classical Texts Archive (Search + Highlight + Passage Notes/Tags)
    ========================================================================== */
 
+const ARCHIVE_PRESET_TAGS = ['考據存疑', '臨床常用', '南藥對照', '炮製關鍵', '配伍禁忌'];
+
+function getPassageAnnotation(passageId) {
+  const existing = state.archiveNotesMap[passageId];
+  if (!existing || typeof existing !== 'object') {
+    return { tags: [], note: '', updatedAt: '' };
+  }
+  return {
+    tags: Array.isArray(existing.tags) ? existing.tags : [],
+    note: typeof existing.note === 'string' ? existing.note : '',
+    updatedAt: typeof existing.updatedAt === 'string' ? existing.updatedAt : ''
+  };
+}
+
+function savePassageAnnotation(passageId, tags, note) {
+  const cleanTags = Array.from(new Set(tags.map((t) => t.trim()).filter(Boolean)));
+  const cleanNote = String(note || '');
+  if (cleanTags.length === 0 && !cleanNote.trim()) {
+    delete state.archiveNotesMap[passageId];
+  } else {
+    state.archiveNotesMap[passageId] = {
+      tags: cleanTags,
+      note: cleanNote,
+      updatedAt: new Date().toISOString().slice(0, 10)
+    };
+  }
+  persistArchiveNotesToStorage();
+}
+
+function collectAllArchiveTags() {
+  const tagSet = new Set();
+  CLASSICAL_PASSAGES.forEach((p) => {
+    if (p.defaultTag) tagSet.add(p.defaultTag);
+    const ann = getPassageAnnotation(p.id);
+    ann.tags.forEach((t) => tagSet.add(t));
+  });
+  return Array.from(tagSet);
+}
+
+function getFilteredArchivePassages() {
+  const terms = state.archiveSearchQuery
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  return CLASSICAL_PASSAGES.filter((passage) => {
+    if (state.archiveBookFilter !== 'all' && passage.book !== state.archiveBookFilter) {
+      return false;
+    }
+
+    const ann = getPassageAnnotation(passage.id);
+    const allTags = [passage.defaultTag, ...ann.tags].filter(Boolean);
+
+    if (state.archiveTagFilter === '__noted__') {
+      if (!ann.note.trim() && ann.tags.length === 0) return false;
+    } else if (state.archiveTagFilter !== 'all') {
+      if (!allTags.includes(state.archiveTagFilter)) return false;
+    }
+
+    if (terms.length === 0) return true;
+
+    const haystack = [
+      passage.bookTitle,
+      passage.chapter,
+      passage.originalText,
+      passage.vernacularNote,
+      passage.defaultTag,
+      ann.note,
+      ...ann.tags
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    return terms.every((term) => haystack.includes(term));
+  });
+}
+
+function exportArchiveNotesMarkdown() {
+  const annotatedPassages = CLASSICAL_PASSAGES.filter((p) => {
+    const ann = getPassageAnnotation(p.id);
+    return ann.note.trim() || ann.tags.length > 0;
+  });
+
+  if (annotatedPassages.length === 0) return;
+
+  const lines = [
+    '# 古籍典藏研讀筆記 · 《神農本草經》與《南藥神效》',
+    `匯出日期：${new Date().toISOString().slice(0, 10)}`,
+    ''
+  ];
+
+  annotatedPassages.forEach((p, idx) => {
+    const ann = getPassageAnnotation(p.id);
+    lines.push(`## ${idx + 1}. ${p.bookTitle}｜${p.chapter}`);
+    lines.push(`- 標籤：${[p.defaultTag, ...ann.tags].filter(Boolean).join('、')}`);
+    lines.push(`- 原文節錄：${p.originalText}`);
+    lines.push(`- 個人段落筆記：${ann.note.trim() || '（未填寫文字筆記）'}`);
+    lines.push('');
+  });
+
+  const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'classical-herbal-notes.md';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 function renderArchiveView() {
+  const filteredPassages = getFilteredArchivePassages();
+  const allTags = collectAllArchiveTags();
+  const notedCount = CLASSICAL_PASSAGES.filter((p) => {
+    const ann = getPassageAnnotation(p.id);
+    return Boolean(ann.note.trim() || ann.tags.length > 0);
+  }).length;
+
+  const quickKeywords = ['補', '解毒', '溫', 'Rau má', '三品', '寒'];
+  const bookFilters = [
+    { id: 'all', label: '全部典籍' },
+    { id: 'shennong', label: '《神農本草經》' },
+    { id: 'namduoc', label: '越南《南藥神效》' }
+  ];
+
   appView.innerHTML = `
     <header class="page-header">
       <p class="editorial-kicker">文獻源流與跨文化醫學史</p>
       <h1 class="section-title">古籍典藏：從神農本草到南藥神效</h1>
       <p class="section-subtitle">
-        梳理東亞漢醫本草與越南「南藥」傳統千年對話的文獻脈絡，見證藥用植物知識的系統化與在地演變。
+        梳理東亞漢醫本草與越南「南藥」傳統千年對話的文獻脈絡，並提供原典條文全文檢索與段落筆記標註。
       </p>
     </header>
 
-    <article class="prose-column" style="max-width: 72ch; margin-bottom: 2.5rem;">
+    <article class="prose-column" style="max-width: 72ch; margin-bottom: 2rem;">
       <p class="drop-cap" style="font-size: 1.05rem; line-height: 1.88; color: var(--text-secondary);">
         傳統藥用植物的知識並非靜止的標本陳列，而是在地方風土與臨床經驗中不斷校訂的活態文獻。在中華本草體系裡，《神農本草經》奠定了藥物分品與四氣五味的理論骨架；及至十四世紀，越南陳朝醫祖慧靜法師提出「南藥治南人」之宏旨，將積雪草、薑黃、艾葉與八角等熱帶植物整合為系統化的《南藥神效》，使北藥與南藥在東亞與中南半島交融出豐富而務實的草木療癒傳統。
       </p>
@@ -1171,7 +1349,311 @@ function renderArchiveView() {
       <cite>—— 參酌十四世紀越南醫祖慧靜《南藥神效》本草精神彙編</cite>
     </blockquote>
 
-    <section aria-label="歷代經典本草時間軸">
+    <section class="archive-search-section" aria-labelledby="archive-reader-heading">
+      <div class="catalog-header">
+        <div>
+          <h2 id="archive-reader-heading" class="section-title" style="font-size: 1.6rem;">
+            原典全文檢索與段落筆記工作臺
+          </h2>
+          <p class="section-subtitle">
+            支援關鍵字高亮標記（多關鍵字以空白分隔），並可為各條文加上研究標籤與個人札記。
+          </p>
+        </div>
+        <button
+          type="button"
+          class="btn-secondary"
+          id="export-archive-notes-btn"
+          ${notedCount === 0 ? 'disabled' : ''}
+        >
+          匯出研讀筆記 (${notedCount})
+        </button>
+      </div>
+
+      <div class="archive-controls-panel">
+        <div class="archive-search-row">
+          <div class="search-box" style="max-width: 460px;">
+            <input
+              type="search"
+              id="archive-search-input"
+              class="search-input"
+              value="${escapeHtml(state.archiveSearchQuery)}"
+              placeholder="檢索原文、疏解、標籤或筆記（例：解毒 溫、Rau má）"
+              aria-label="全文檢索神農本草經與南藥神效"
+            />
+            ${
+              state.archiveSearchQuery
+                ? '<button type="button" id="archive-clear-search-btn" class="search-clear" aria-label="清除檢索關鍵字">清除</button>'
+                : ''
+            }
+          </div>
+
+          <div class="filter-group" aria-label="常用檢索關鍵字">
+            <span class="filter-label">試試檢索：</span>
+            ${quickKeywords
+              .map(
+                (kw) => `
+              <button
+                type="button"
+                class="seg-btn ${state.archiveSearchQuery.trim() === kw ? 'is-active' : ''}"
+                data-archive-kw="${escapeHtml(kw)}"
+              >
+                ${escapeHtml(kw)}
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <div class="archive-filter-row">
+          <div class="filter-group" role="group" aria-label="依典籍篩選">
+            <span class="filter-label">典籍範圍</span>
+            ${bookFilters
+              .map(
+                (bf) => `
+              <button
+                type="button"
+                class="seg-btn ${state.archiveBookFilter === bf.id ? 'is-active' : ''}"
+                data-archive-book="${escapeHtml(bf.id)}"
+              >
+                ${escapeHtml(bf.label)}
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div class="filter-group">
+            <label for="archive-tag-select" class="filter-label">標籤與筆記篩選</label>
+            <select id="archive-tag-select" class="select-control">
+              <option value="all" ${state.archiveTagFilter === 'all' ? 'selected' : ''}>全部段落（${CLASSICAL_PASSAGES.length}）</option>
+              <option value="__noted__" ${state.archiveTagFilter === '__noted__' ? 'selected' : ''}>僅顯示已記筆記或自訂標籤（${notedCount}）</option>
+              ${allTags
+                .map(
+                  (t) => `
+                <option value="${escapeHtml(t)}" ${state.archiveTagFilter === t ? 'selected' : ''}>
+                  標籤：${escapeHtml(t)}
+                </option>
+              `
+                )
+                .join('')}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <p class="catalog-status tabular-nums">
+        符合條文共 ${filteredPassages.length} 則（總收錄 ${CLASSICAL_PASSAGES.length} 則 · 已標註筆記 ${notedCount} 則）
+      </p>
+
+      ${
+        filteredPassages.length > 0
+          ? `
+        <div class="passage-list">
+          ${filteredPassages
+            .map((passage) => {
+              const ann = getPassageAnnotation(passage.id);
+              const isEditing = state.archiveEditingId === passage.id;
+              const linkedPlant = passage.linkedPlantId ? findPlant(passage.linkedPlantId) : null;
+              const hasUserAnnotation = Boolean(ann.note.trim() || ann.tags.length > 0);
+
+              return `
+                <article class="passage-card" data-passage-id="${escapeHtml(passage.id)}">
+                  <div class="passage-head">
+                    <div>
+                      <div class="specimen-meta-line" style="margin-bottom: 0.25rem;">
+                        <span>${escapeHtml(passage.bookTitle)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>預設分類：${escapeHtml(passage.defaultTag)}</span>
+                        ${
+                          ann.updatedAt
+                            ? `<span aria-hidden="true">·</span><span class="tabular-nums">筆記更新 ${escapeHtml(ann.updatedAt)}</span>`
+                            : ''
+                        }
+                      </div>
+                      <h3 class="passage-title">${highlightText(passage.chapter, state.archiveSearchQuery)}</h3>
+                    </div>
+                    <div class="passage-head-actions">
+                      ${
+                        linkedPlant
+                          ? `<button type="button" class="herb-link-btn" data-open-plant="${escapeHtml(linkedPlant.id)}">對照標本：${escapeHtml(linkedPlant.name)}</button>`
+                          : ''
+                      }
+                      <button
+                        type="button"
+                        class="compare-toggle ${hasUserAnnotation || isEditing ? 'is-selected' : ''}"
+                        data-toggle-note-editor="${escapeHtml(passage.id)}"
+                      >
+                        ${isEditing ? '收合筆記編輯' : hasUserAnnotation ? '已記筆記 · 編輯' : '新增段落筆記'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <blockquote class="passage-original">
+                    ${highlightText(passage.originalText, state.archiveSearchQuery)}
+                  </blockquote>
+
+                  <p class="passage-vernacular">
+                    <strong>典籍疏解：</strong>${highlightText(passage.vernacularNote, state.archiveSearchQuery)}
+                  </p>
+
+                  ${
+                    hasUserAnnotation && !isEditing
+                      ? `
+                    <div class="passage-saved-summary">
+                      ${
+                        ann.tags.length > 0
+                          ? `
+                        <div class="passage-tag-bar">
+                          <span class="filter-label">研讀標籤：</span>
+                          ${ann.tags
+                            .map(
+                              (tag) => `
+                            <button
+                              type="button"
+                              class="tag-filter-btn"
+                              data-filter-by-tag="${escapeHtml(tag)}"
+                            >
+                              ${highlightText(tag, state.archiveSearchQuery)}
+                            </button>
+                          `
+                            )
+                            .join('')}
+                        </div>
+                      `
+                          : ''
+                      }
+                      ${
+                        ann.note.trim()
+                          ? `<p class="passage-note-preview"><strong>段落筆記：</strong>${highlightText(ann.note, state.archiveSearchQuery)}</p>`
+                          : ''
+                      }
+                    </div>
+                  `
+                      : ''
+                  }
+
+                  ${
+                    isEditing
+                      ? `
+                    <div class="passage-editor" data-editor-for="${escapeHtml(passage.id)}">
+                      <div class="editor-tags-block">
+                        <span class="filter-label" style="display: block; margin-bottom: 0.45rem;">快速套用或移除標籤</span>
+                        <div class="editor-preset-tags">
+                          ${ARCHIVE_PRESET_TAGS.map((pt) => {
+                            const active = ann.tags.includes(pt);
+                            return `
+                              <button
+                                type="button"
+                                class="tag-toggle-btn ${active ? 'is-active' : ''}"
+                                data-toggle-tag="${escapeHtml(pt)}"
+                                data-target-passage="${escapeHtml(passage.id)}"
+                              >
+                                ${active ? '✓ ' : '+ '}${escapeHtml(pt)}
+                              </button>
+                            `;
+                          }).join('')}
+                        </div>
+
+                        ${
+                          ann.tags.filter((t) => !ARCHIVE_PRESET_TAGS.includes(t)).length > 0
+                            ? `
+                          <div class="editor-custom-tags">
+                            <span class="filter-label">自訂標籤：</span>
+                            ${ann.tags
+                              .filter((t) => !ARCHIVE_PRESET_TAGS.includes(t))
+                              .map(
+                                (ct) => `
+                              <button
+                                type="button"
+                                class="tag-toggle-btn is-active"
+                                data-toggle-tag="${escapeHtml(ct)}"
+                                data-target-passage="${escapeHtml(passage.id)}"
+                                title="點擊移除此標籤"
+                              >
+                                ${escapeHtml(ct)} ×
+                              </button>
+                            `
+                              )
+                              .join('')}
+                          </div>
+                        `
+                            : ''
+                        }
+
+                        <div class="custom-tag-form">
+                          <input
+                            type="text"
+                            class="custom-tag-input"
+                            data-custom-tag-input="${escapeHtml(passage.id)}"
+                            placeholder="輸入自訂研究標籤（例：肺脾同治、越北產區）"
+                            maxlength="24"
+                          />
+                          <button
+                            type="button"
+                            class="btn-secondary"
+                            data-add-custom-tag="${escapeHtml(passage.id)}"
+                          >
+                            新增標籤
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="form-field" style="margin-bottom: 0.75rem;">
+                        <label for="passage-note-${escapeHtml(passage.id)}">段落研讀筆記（自動儲存於瀏覽器）</label>
+                        <textarea
+                          id="passage-note-${escapeHtml(passage.id)}"
+                          class="saved-note-input"
+                          style="min-height: 92px; background: var(--bg-elevated);"
+                          data-passage-note-input="${escapeHtml(passage.id)}"
+                          placeholder="記錄考據心得、與現代藥理之異同，或臨床配伍觀察..."
+                        >${escapeHtml(ann.note)}</textarea>
+                      </div>
+
+                      <div class="editor-footer">
+                        <button
+                          type="button"
+                          class="btn-primary"
+                          data-close-editor="${escapeHtml(passage.id)}"
+                        >
+                          完成並收合
+                        </button>
+                        ${
+                          hasUserAnnotation
+                            ? `
+                          <button
+                            type="button"
+                            class="btn-text-danger"
+                            data-clear-passage-note="${escapeHtml(passage.id)}"
+                          >
+                            清除本段筆記與標籤
+                          </button>
+                        `
+                            : ''
+                        }
+                      </div>
+                    </div>
+                  `
+                      : ''
+                  }
+                </article>
+              `;
+            })
+            .join('')}
+        </div>
+      `
+          : `
+        <div class="empty-state">
+          <h3>查無符合檢索條件的古籍段落</h3>
+          <p>請嘗試更換關鍵字、切換典籍範圍或重設標籤篩選。</p>
+          <button type="button" class="btn-secondary" id="archive-reset-btn">重設古籍檢索條件</button>
+        </div>
+      `
+      }
+    </section>
+
+    <section aria-label="歷代經典本草時間軸" style="margin-top: 3.5rem;">
+      <h2 class="section-title" style="font-size: 1.5rem; margin-bottom: 1.25rem;">歷代核心本草典籍年表</h2>
       <div class="timeline-list">
         ${CLASSICS.map(
           (item) => `
@@ -1188,6 +1670,157 @@ function renderArchiveView() {
       </div>
     </section>
   `;
+
+  bindSpecimenCardClicks(appView);
+  bindArchiveEvents();
+}
+
+function bindArchiveEvents() {
+  const searchInput = document.getElementById('archive-search-input');
+  if (searchInput) {
+    searchInput.addEventListener('input', (event) => {
+      state.archiveSearchQuery = event.target.value;
+      const cursorPos = event.target.selectionStart;
+      renderArchiveView();
+      const refreshed = document.getElementById('archive-search-input');
+      if (refreshed) {
+        refreshed.focus();
+        if (typeof cursorPos === 'number') {
+          refreshed.setSelectionRange(cursorPos, cursorPos);
+        }
+      }
+    });
+  }
+
+  const clearBtn = document.getElementById('archive-clear-search-btn');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      state.archiveSearchQuery = '';
+      renderArchiveView();
+    });
+  }
+
+  appView.querySelectorAll('[data-archive-kw]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const kw = btn.getAttribute('data-archive-kw') || '';
+      state.archiveSearchQuery = state.archiveSearchQuery.trim() === kw ? '' : kw;
+      renderArchiveView();
+    });
+  });
+
+  appView.querySelectorAll('[data-archive-book]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.archiveBookFilter = btn.getAttribute('data-archive-book') || 'all';
+      renderArchiveView();
+    });
+  });
+
+  const tagSelect = document.getElementById('archive-tag-select');
+  if (tagSelect) {
+    tagSelect.addEventListener('change', (event) => {
+      state.archiveTagFilter = event.target.value;
+      renderArchiveView();
+    });
+  }
+
+  appView.querySelectorAll('[data-filter-by-tag]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tag = btn.getAttribute('data-filter-by-tag') || 'all';
+      state.archiveTagFilter = state.archiveTagFilter === tag ? 'all' : tag;
+      renderArchiveView();
+    });
+  });
+
+  const resetBtn = document.getElementById('archive-reset-btn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      state.archiveSearchQuery = '';
+      state.archiveBookFilter = 'all';
+      state.archiveTagFilter = 'all';
+      renderArchiveView();
+    });
+  }
+
+  const exportBtn = document.getElementById('export-archive-notes-btn');
+  if (exportBtn) {
+    exportBtn.addEventListener('click', exportArchiveNotesMarkdown);
+  }
+
+  appView.querySelectorAll('[data-toggle-note-editor]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-toggle-note-editor');
+      state.archiveEditingId = state.archiveEditingId === id ? null : id;
+      renderArchiveView();
+    });
+  });
+
+  appView.querySelectorAll('[data-close-editor]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.archiveEditingId = null;
+      renderArchiveView();
+    });
+  });
+
+  appView.querySelectorAll('[data-toggle-tag]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tag = btn.getAttribute('data-toggle-tag');
+      const passageId = btn.getAttribute('data-target-passage');
+      if (!tag || !passageId) return;
+      const ann = getPassageAnnotation(passageId);
+      const nextTags = ann.tags.includes(tag)
+        ? ann.tags.filter((t) => t !== tag)
+        : [...ann.tags, tag];
+      savePassageAnnotation(passageId, nextTags, ann.note);
+      renderArchiveView();
+    });
+  });
+
+  appView.querySelectorAll('[data-add-custom-tag]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const passageId = btn.getAttribute('data-add-custom-tag');
+      if (!passageId) return;
+      const input = appView.querySelector(`[data-custom-tag-input="${passageId}"]`);
+      const newTag = input ? input.value.trim() : '';
+      if (!newTag) return;
+      const ann = getPassageAnnotation(passageId);
+      savePassageAnnotation(passageId, [...ann.tags, newTag], ann.note);
+      renderArchiveView();
+    });
+  });
+
+  appView.querySelectorAll('[data-custom-tag-input]').forEach((input) => {
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        const passageId = input.getAttribute('data-custom-tag-input');
+        const newTag = input.value.trim();
+        if (!passageId || !newTag) return;
+        const ann = getPassageAnnotation(passageId);
+        savePassageAnnotation(passageId, [...ann.tags, newTag], ann.note);
+        renderArchiveView();
+      }
+    });
+  });
+
+  appView.querySelectorAll('[data-passage-note-input]').forEach((textarea) => {
+    textarea.addEventListener('input', (event) => {
+      const passageId = textarea.getAttribute('data-passage-note-input');
+      if (!passageId) return;
+      const ann = getPassageAnnotation(passageId);
+      savePassageAnnotation(passageId, ann.tags, event.target.value);
+    });
+  });
+
+  appView.querySelectorAll('[data-clear-passage-note]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const passageId = btn.getAttribute('data-clear-passage-note');
+      if (!passageId) return;
+      delete state.archiveNotesMap[passageId];
+      persistArchiveNotesToStorage();
+      state.archiveEditingId = null;
+      renderArchiveView();
+    });
+  });
 }
 
 /* ==========================================================================

@@ -469,3 +469,127 @@ export const PREPARATION_METHODS = [
     note: '珍貴參類單獨煎汁後再與他藥湯汁兌合服用，可提高利用率。'
   }
 ];
+
+export const CLASSICAL_PASSAGES = [
+  {
+    id: 'sn-01',
+    book: 'shennong',
+    bookTitle: '《神農本草經》',
+    chapter: '序錄 · 三品分類與配伍總綱',
+    linkedPlantId: null,
+    defaultTag: '配伍總綱',
+    originalText:
+      '上藥一百二十種為君，主養命以應天，無毒，多服久服不傷人。欲輕身益氣，不老延年者，本上經。中藥一百二十種為臣，主養性以應人，無毒有毒，斟酌其宜。欲遏病補虛羸者，本中經。下藥一百二十種為佐使，主治病以應地，多毒，不可久服。藥有君臣佐使，以相宣攝合和，宜用一君、二臣、三佐、五使。',
+    vernacularNote:
+      '《神農本草經》序錄確立了「上中下三品」養生與治病的分層架構，並以四氣（寒熱溫涼）、五味（酸苦甘辛鹹）與君臣佐使作為方劑配伍基石，是東亞本草學最早的系統性理論宣言。'
+  },
+  {
+    id: 'sn-02',
+    book: 'shennong',
+    bookTitle: '《神農本草經》',
+    chapter: '上經 · 人參條',
+    linkedPlantId: 'ginseng',
+    defaultTag: '上品補益',
+    originalText:
+      '人參，味甘，微寒（後世本草校注為微溫）。主補五臟，安精神，定魂魄，止驚悸，除邪氣，明目，開心益智。久服輕身延年。一名人銜，一名鬼蓋。生山谷。',
+    vernacularNote:
+      '本條記載人參兼具補益五臟與安神定志之功，「明目開心益智」呼應現代對人參皂苷調節中樞神經與抗疲勞的研究；條文原寫「微寒」乃漢代傳抄與後世「微溫」藥性認識演變的重要考據點。'
+  },
+  {
+    id: 'sn-03',
+    book: 'shennong',
+    bookTitle: '《神農本草經》',
+    chapter: '上經 · 黃耆條',
+    linkedPlantId: 'astragalus',
+    defaultTag: '上品補益',
+    originalText:
+      '黃耆，味甘，微溫。主癰疽久敗創，排膿止痛，大風癩疾，五痔鼠瘻，補虛，小兒百病。一名戴糝。生山谷。',
+    vernacularNote:
+      '《本經》特別指出黃耆「排膿止痛、治久敗創」之托毒生肌功用，與後世偏重「補氣升陽、益衛固表」相輔相成，反映早期本草對黃耆促進免疫修復與組織癒合的臨床觀察。'
+  },
+  {
+    id: 'sn-04',
+    book: 'shennong',
+    bookTitle: '《神農本草經》',
+    chapter: '上經 · 甘草條',
+    linkedPlantId: 'licorice',
+    defaultTag: '調和解毒',
+    originalText:
+      '甘草，味甘，平。主五臟六腑寒熱邪氣，堅筋骨，長肌肉，倍力，金創腫，解毒。久服輕身延年。一名蜜甘，一名美草，一名密草，一名菎草。生川谷。',
+    vernacularNote:
+      '甘草在《神農本草經》即強調「解毒」與「金創腫」，後世陶弘景更譽為「國老」，指出其能調和七十二種乳石毒與千二百般草木毒，使寒熱剛柔諸藥並用而不相衝突。'
+  },
+  {
+    id: 'sn-05',
+    book: 'shennong',
+    bookTitle: '《神農本草經》',
+    chapter: '上經 · 枸杞條',
+    linkedPlantId: 'goji',
+    defaultTag: '滋養明目',
+    originalText:
+      '枸杞，味苦，寒（果實枸杞子甘平，根皮地骨皮苦寒）。主五內邪氣，熱中消渴，周痹風濕。久服堅筋骨，輕身不老，耐寒暑。一名杞根，一名地骨。生平澤。',
+    vernacularNote:
+      '漢代《本經》常合論根、莖、葉、實，故言「味苦寒」主要指其根皮地骨皮清退虛熱之性；至唐宋以後本草方明確區分枸杞子甘平滋補肝腎明目、地骨皮甘寒涼血退蒸。'
+  },
+  {
+    id: 'nd-01',
+    book: 'namduoc',
+    bookTitle: '《南藥神效》',
+    chapter: '總論 · 南藥治南人（Nam Dược Trị Nam Nhân）',
+    linkedPlantId: null,
+    defaultTag: '南藥總綱',
+    originalText:
+      '我越山川鍾秀，草木繁盛，凡民間常見之草根樹皮，皆能療疾救危。北藥固精，然遠道難求；南藥生於斯土，感此地風土水氣，故「南藥治南人」最為相宜，唯在醫者識其形、辨其性、得其採製之時。',
+    vernacularNote:
+      '十四世紀越南陳朝醫祖慧靜法師（Tuệ Tĩnh）在《南藥神效》確立了越南傳統醫學的自主精神：不輕棄中原北藥典籍，同時系統發掘本土濕熱環境下生長的草藥，強調就地取材與平民可及性。'
+  },
+  {
+    id: 'nd-02',
+    book: 'namduoc',
+    bookTitle: '《南藥神效》',
+    chapter: '草部 · 積雪草（Rau má）條',
+    linkedPlantId: 'centella',
+    defaultTag: '南藥清熱',
+    originalText:
+      '積雪草，越名 Rau má，生於陰濕田畔。味苦辛，性寒無毒。主清熱解毒、涼血利濕、治暑熱煩渴、黃疸淋痛及跌打瘡瘍腫毒；取鮮草洗淨搗汁飲之，或搗爛外敷患處，消腫收口甚捷。',
+    vernacularNote:
+      '積雪草是越南民間最普及的清暑南藥之一。本書記錄其「內服搗汁退暑熱、外敷生肌療瘡傷」雙重用法，與現代藥理驗證積雪草苷促進膠原蛋白生成、加速創面修復的機轉高度吻合。'
+  },
+  {
+    id: 'nd-03',
+    book: 'namduoc',
+    bookTitle: '《南藥神效》',
+    chapter: '草部 · 薑黃（Nghệ vàng）條',
+    linkedPlantId: 'turmeric',
+    defaultTag: '行氣護胃',
+    originalText:
+      '薑黃，越名 Nghệ vàng，味辛苦，性溫。主破瘀行氣、通經止痛、溫養脾胃，治心腹氣滯刺痛、婦女產後瘀阻；民間每取乾薑黃研細末和生蜜吞服，以治胃脘作痛，鮮汁塗肌膚亦能消斑斂瘡。',
+    vernacularNote:
+      '不同於北方《本草》單重薑黃破血通經，《南藥神效》與越南民俗醫學極為看重「薑黃配蜂蜜（Nghệ mật ong）」溫養胃黏膜及外敷修復肌表之效，展現熱帶氣候飲食調理的在地經驗。'
+  },
+  {
+    id: 'nd-04',
+    book: 'namduoc',
+    bookTitle: '《南藥神效》',
+    chapter: '草部 · 艾葉（Ngải cứu）條',
+    linkedPlantId: 'artemisia',
+    defaultTag: '溫經外治',
+    originalText:
+      '艾葉，越名 Ngải cứu，味辛苦，性溫。主溫經散寒、調經止血、安胎定痛，兼治風寒濕痺與產後諸虛。可單味煎湯或配黑豆、雞卵燉食；外用搗絨灸諸穴，或與香茅、紫蘇同煎薰蒸發汗。',
+    vernacularNote:
+      '在越南傳統「薰蒸療法（Xông hơi）」中，艾葉常與多種芳香草葉共煮取氣，用於外感風寒及產後調養；與中醫單純製成陳艾條溫灸相比，更融入了中南半島善用芳香薰浴的特色。'
+  },
+  {
+    id: 'nd-05',
+    book: 'namduoc',
+    bookTitle: '《南藥神效》',
+    chapter: '木果部 · 八角（Đại hồi）與肉桂（Nhục quế）條',
+    linkedPlantId: 'star-anise',
+    defaultTag: '溫陽散寒',
+    originalText:
+      '大茴香（Đại hồi）盛產諒山石山，性辛溫，主溫中暖腎、理氣除寒濕，並解魚肉腥毒；肉桂（Nhục quế）出清化、安沛深林，大熱純陽，能補命門真火、散沉寒痼冷，二藥皆越南山區珍貴芳香良材。',
+    vernacularNote:
+      '越南北部諒山八角與清化、安沛肉桂歷來為東南亞重要道地藥材。此條明確指出二者「藥食並用」的辛溫特性，既入溫腎回陽方劑，亦深植於越南日常湯膳與驅寒藥酒之中。'
+  }
+];
+
